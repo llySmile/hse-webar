@@ -3,35 +3,17 @@
  * HSE Smart Board — Interactive WebAR Application (app.js)
  * เทคโนโลยี: HTML5 + CSS3 + Vanilla JS + A-Frame v1.5.0 + MindAR.js
  * ============================================================================
- *
- * [คู่มือการเปลี่ยนไฟล์ Assets ภายนอก]
- * โดยค่าเริ่มต้น โปรเจกต์นี้สร้างภาพพื้นผิว (Procedural Canvas Textures) และเสียงสังเคราะห์
- * ผ่านโค้ด 100% เพื่อให้เปิดใช้งานได้ทันทีโดยไม่ต้องรอโหลดไฟล์รูปหรือเสียงภายนอก
- *
- * หากคุณต้องการเปลี่ยนเป็นไฟล์รูปภาพ / โมเดล 3D (.glb) ขององค์กรคุณเอง:
- * 1. นำไฟล์ไปวางในโฟลเดอร์ ./assets/ (เช่น ./assets/mascot-sprite.png, ./assets/eco-tree.glb)
- * 2. ระบุพาธไฟล์ในออบเจกต์ ASSETS_CONFIG ด้านล่างนี้
- * 3. สำหรับโมเดล .glb ในโซน Environment ให้เพิ่ม <a-asset-item> ใน index.html
- *    และเปลี่ยนในกลุ่ม #eco-globe-group เป็น gltf-model="#custom-tree-glb"
- * ============================================================================
  */
 
 const ASSETS_CONFIG = {
-  // เปลี่ยนเป็น './assets/header-banner.png' หากมีรูปป้ายหัวข้อที่ออกแบบเอง (แนะนำขนาด 1024x180 px)
-  customHeaderPng: null,
-
-  // เปลี่ยนเป็น './assets/mascot-sprite.png' หากมีภาพมาสคอต PNG พื้นหลังโปร่งใส (แนะนำ 512x560 px)
-  customMascotPng: null,
-
-  // เปลี่ยนเป็น './assets/earth-texture.jpg' หากมี Texture ลูกโลกที่ต้องการใช้เอง
-  customGlobeTexture: null,
-
-  // เปลี่ยนเป็น './assets/autumn-leaf.png' หากมีรูปใบไม้ PNG พื้นหลังโปร่งใส
-  customLeafPng: null,
+  customHeaderPng: null,      // ตัวอย่าง: './assets/header-banner.png'
+  customMascotPng: null,      // ตัวอย่าง: './assets/mascot-sprite.png'
+  customGlobeTexture: null,   // ตัวอย่าง: './assets/earth-texture.jpg'
+  customLeafPng: null         // ตัวอย่าง: './assets/autumn-leaf.png'
 };
 
 /* ============================================================================
-   1. ข้อมูลคอนเทนต์ภาษาไทย (Health, Quiz, Voice Scripts)
+   1. ข้อมูลคอนเทนต์ภาษาไทย (Health, DID YOU KNOW Facts, Quiz, Voice Scripts)
    ============================================================================ */
 const HEALTH_TIPS = {
   food: {
@@ -62,6 +44,52 @@ const HEALTH_TIPS = {
     tip: '💡 เคล็ดลับ: ชื่นชมความสำเร็จเล็กๆ ของตัวเองในทุกเย็นก่อนเลิกงาน'
   }
 };
+
+/* เกร็ดความรู้เมื่อคลิกรูปโลก DID YOU KNOW? มุมขวาบน */
+const DID_YOU_KNOW_FACTS = [
+  {
+    category: 'health',
+    badge: '❤️ HEALTH • สุขภาพ',
+    stat: 'ลดเสี่ยง 35%',
+    title: 'รู้หรือไม่? แค่ลุกเดินทุก 1 ชั่วโมง ช่วยลดความเสี่ยงโรคเรื้อรังได้!',
+    detail: 'การนั่งติดเก้าอี้นานเกิน 6 ชม./วัน ทำให้ระบบเผาผลาญช้าลง การลุกยืดเส้นหรือเดิน 2-3 นาทีทุกชั่วโมงช่วยให้เลือดไหลเวียนดีขึ้นและลดอาการปวดหลัง-คอได้ชัดเจน'
+  },
+  {
+    category: 'health',
+    badge: '❤️ HEALTH • สายตาและสมอง',
+    stat: 'กฎ 20-20-20',
+    title: 'รู้หรือไม่? มนุษย์กระพริบตาน้อยลงถึง 60% เมื่อจ้องหน้าจอ',
+    detail: 'ปกติเรากระพริบตา ~15-20 ครั้ง/นาที แต่ตอนจ้องคอมฯ จะเหลือเพียง 5-7 ครั้ง ทำให้ตาแห้งและล้า ลองพักมองไกล 20 ฟุต นาน 20 วินาที ทุกๆ 20 นาที'
+  },
+  {
+    category: 'safety',
+    badge: '🦺 SAFETY • ความปลอดภัย',
+    stat: 'ลดเจ็บหนัก >80%',
+    title: 'รู้หรือไม่? หมวกนิรภัยช่วยซับแรงกระแทกได้เทียบเท่าการตกจากตึกเล็ก',
+    detail: 'โครงสร้างรองใน (Suspension) ของหมวกนิรภัยถูกออกแบบให้กระจายแรงกระแทกออกจากกะโหลกศีรษะ จึงต้องตรวจสอบสายรัดและเปลี่ยนใหม่เมื่อหมวกได้รับแรงกระแทกหรือแตกร้าว'
+  },
+  {
+    category: 'safety',
+    badge: '🦺 SAFETY • พฤติกรรมปลอดภัย',
+    stat: 'ทฤษฎี Heinrich',
+    title: 'รู้หรือไม่? ก่อนเกิดอุบัติเหตุรุนแรง 1 ครั้ง มักมีเหตุการณ์เกือบเกิด (Near Miss) มาก่อนถึง 300 ครั้ง!',
+    detail: 'การรายงานจุดเสี่ยงหรือเหตุการณ์เกือบเกิด (Near Miss) ทันทีที่พบ จึงเป็นหัวใจสำคัญที่สุดของการป้องกันอุบัติเหตุให้เป็นศูนย์ (Zero Accident)'
+  },
+  {
+    category: 'environment',
+    badge: '🌿 ENVIRONMENT • สิ่งแวดล้อม',
+    stat: 'ประหยัดไฟ ~10-15%',
+    title: 'รู้หรือไม่? ปรับแอร์ขึ้นเพียง 1°C ช่วยประหยัดพลังงานได้เกือบ 10%',
+    detail: 'การตั้งอุณหภูมิที่ 25-26°C แทน 22°C และปิดจอคอมฯ ช่วงพักเที่ยง 1 ชั่วโมงต่อวัน ใน 1 ปีช่วยลดการปล่อย CO₂ ได้มากกว่าปลูกต้นไม้ใหญ่ 5-8 ต้นเลยทีเดียว'
+  },
+  {
+    category: 'environment',
+    badge: '🌿 ENVIRONMENT • รักษ์โลก',
+    stat: '450 ปี',
+    title: 'รู้หรือไม่? ขวดพลาสติก 1 ใบใช้เวลาย่อยสลายนานถึง 450 ปี',
+    detail: 'แต่ถ้าเรานำมารีไซเคิล พลาสติก PET เพียง 10-15 ขวด สามารถนำไปแปรรูปเป็นเส้นใยผลิตเสื้อยืดหรือเสื้อสะท้อนแสงรักษ์โลกได้ถึง 1 ตัว!'
+  }
+];
 
 const QUIZ_QUESTIONS = [
   {
@@ -103,11 +131,11 @@ const QUIZ_QUESTIONS = [
 ];
 
 const VOICE_SCRIPTS = {
-  overview: 'ยินดีต้อนรับสู่บอร์ดนิทรรศการอัจฉริยะ เอช เอส อี สมาร์ตบอร์ด สามารถแตะสำรวจทั้ง 3 โซน ได้แก่ สุขภาพ ความปลอดภัย สิ่งแวดล้อม และมินิเกมควิซ เพื่อรับเกียรติบัตร เอช เอส อี แชมเปียน ได้เลยครับ',
-  health: 'โซนสุขภาพที่ดี เริ่มต้นง่ายๆ ด้วยการทานอาหารสูตร 2 ต่อ 1 ต่อ 1 ดื่มน้ำให้เพียงพอ พักสายตาตามกฎ 20 20 20 และดูแลสุขภาพจิตให้ผ่อนคลายทุกวันครับ',
-  safety: 'โซนความปลอดภัย Zero Accident อย่าลืมเช็กความพร้อมอุปกรณ์ พีพีอี ทั้งหมวกนิรภัย แว่นตา เสื้อสะท้อนแสง และถุงมือก่อนเริ่มปฏิบัติงานทุกครั้งนะครับ',
-  environment: 'โซนสิ่งแวดล้อมยั่งยืน เพียงพกแก้วส่วนตัว ปิดน้ำให้สนิท และปรับแอร์ 25 องศาเซลเซียส คุณก็ช่วยโลกเราลดก๊าซคาร์บอนไดออกไซด์ได้มหาศาลแล้วครับ',
-  quiz: 'มาทดสอบความรู้ เอช เอส อี ควิซ ชาเลนจ์ 3 ข้อสั้นๆ เพื่อชิงเกียรติบัตร เอช เอส อี แชมเปียน กันครับ',
+  overview: 'ยินดีต้อนรับสู่ เอช เอส อี สมาร์ตบอร์ด สามารถแตะสำรวจโซนสุขภาพ ความปลอดภัย สิ่งแวดล้อม หรือแตะรูปลูกโลก รู้หรือไม่ มุมขวาบน เพื่อดูเกร็ดความรู้และเล่นเกมควิซได้เลยครับ',
+  health: 'โซนสุขภาพที่ดี เริ่มได้ที่ตัวเรา ทานอาหารสูตร 2 ต่อ 1 ต่อ 1 ดื่มน้ำให้เพียงพอ พักสายตาตามกฎ 20 20 20 และดูแลสุขภาพจิตให้ผ่อนคลายทุกวันครับ',
+  safety: 'โซนความปลอดภัย ทำงานปลอดภัย ลดความเสี่ยง อย่าลืมเช็กอุปกรณ์ พีพีอี ทั้งหมวกนิรภัย แว่นตา เสื้อสะท้อนแสง และถุงมือให้พร้อมก่อนเริ่มงานทุกครั้งนะครับ',
+  environment: 'โซนสิ่งแวดล้อม รักษาสิ่งแวดล้อมเพื่อโลกของเรา เพียงลดขยะ พกแก้วส่วนตัว ปิดน้ำให้สนิท และตั้งแอร์ 25 องศาเซลเซียส คุณก็ช่วยโลกได้ทุกวันครับ',
+  didyouknow: 'เกร็ดความรู้ เอช เอส อี รู้หรือไม่ การลุกเดินทุก 1 ชั่วโมงช่วยลดความเสี่ยงโรคเรื้อรัง การแจ้งจุดเสี่ยงก่อนเกิดเหตุช่วยป้องกันอุบัติเหตุได้เป็นศูนย์ และการตั้งแอร์ 25 องศาช่วยประหยัดไฟได้ถึง 10 ถึง 15 เปอร์เซ็นต์ครับ',
   certificate: 'ขอแสดงความยินดีด้วยครับ คุณคือ เอช เอส อี แชมเปียน ตัวจริง ที่ใส่ใจทั้งสุขภาพ ความปลอดภัย และสิ่งแวดล้อม'
 };
 
@@ -123,9 +151,7 @@ class SoundEngine {
   ensureContext() {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) {
-        this.ctx = new AudioCtx();
-      }
+      if (AudioCtx) this.ctx = new AudioCtx();
     }
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
@@ -143,7 +169,6 @@ class SoundEngine {
 
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
-
     gain.gain.setValueAtTime(0.001, now);
     gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
@@ -187,9 +212,7 @@ class SoundEngine {
 
   playFanfare() {
     const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-    notes.forEach((n, idx) => {
-      this.tone(n, 0.28, 'triangle', 0.13, idx * 0.085);
-    });
+    notes.forEach((n, idx) => this.tone(n, 0.28, 'triangle', 0.13, idx * 0.085));
   }
 
   playShutter() {
@@ -200,14 +223,10 @@ class SoundEngine {
 
 const sfx = new SoundEngine();
 
-const voiceState = {
-  speaking: false
-};
+const voiceState = { speaking: false };
 
 function stopSpeaking() {
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-  }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   voiceState.speaking = false;
   const btn = document.getElementById('btn-voice-narration');
   const label = document.getElementById('voice-label');
@@ -223,7 +242,6 @@ function speakThai(text) {
     showToast('อุปกรณ์นี้ไม่รองรับระบบเสียงพากย์อัตโนมัติ');
     return;
   }
-
   window.speechSynthesis.cancel();
 
   const utter = new SpeechSynthesisUtterance(text);
@@ -246,16 +264,12 @@ function speakThai(text) {
     }
     if (label) label.textContent = 'กำลังพากย์...';
   };
-
-  utter.onend = utter.onerror = () => {
-    stopSpeaking();
-  };
-
+  utter.onend = utter.onerror = () => stopSpeaking();
   window.speechSynthesis.speak(utter);
 }
 
 /* ============================================================================
-   3. ฟังก์ชันช่วยวาด Canvas Texture ความละเอียดสูงสำหรับวัตถุ 3D ใน A-Frame
+   3. ฟังก์ชันวาด Canvas Texture ความละเอียดสูงสำหรับวัตถุ 3D ใน A-Frame
    ============================================================================ */
 function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -276,17 +290,13 @@ function applyCanvasTextureToEntity(entityEl, canvas, options = {}) {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
     tex.needsUpdate = true;
-
     mesh.material.map = tex;
     mesh.material.transparent = options.transparent !== undefined ? options.transparent : true;
     mesh.material.needsUpdate = true;
   };
 
-  if (entityEl.hasLoaded && entityEl.getObject3D('mesh')) {
-    setTex();
-  } else {
-    entityEl.addEventListener('loaded', setTex, { once: true });
-  }
+  if (entityEl.hasLoaded && entityEl.getObject3D('mesh')) setTex();
+  else entityEl.addEventListener('loaded', setTex, { once: true });
 }
 
 function applyImageTextureOrFallback(entityEl, imagePath, fallbackDrawFn) {
@@ -307,15 +317,13 @@ function applyImageTextureOrFallback(entityEl, imagePath, fallbackDrawFn) {
   }
 }
 
-/* สร้างป้าย 3D Header "HSE Smart Board" */
 function createHeaderBannerTexture(entityEl) {
   applyImageTextureOrFallback(entityEl, ASSETS_CONFIG.customHeaderPng, () => {
     const c = document.createElement('canvas');
     c.width = 1024;
-    c.height = 180;
+    c.height = 176;
     const ctx = c.getContext('2d');
 
-    // พื้นหลังไล่เฉดสีน้ำเงินเข้ม-มรกต
     const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
     grad.addColorStop(0, '#0f172a');
     grad.addColorStop(0.5, '#1e293b');
@@ -325,12 +333,10 @@ function createHeaderBannerTexture(entityEl) {
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // เส้นขอบเรืองแสงสีทอง
     ctx.lineWidth = 5;
     ctx.strokeStyle = '#fbbf24';
     ctx.stroke();
 
-    // จุดสัญลักษณ์ H S E ด้านซ้าย
     const dots = [
       { x: 76, color: '#fb7185', label: 'H' },
       { x: 132, color: '#fbbf24', label: 'S' },
@@ -338,48 +344,44 @@ function createHeaderBannerTexture(entityEl) {
     ];
     dots.forEach((d) => {
       ctx.beginPath();
-      ctx.arc(d.x, 90, 22, 0, Math.PI * 2);
+      ctx.arc(d.x, 88, 22, 0, Math.PI * 2);
       ctx.fillStyle = d.color;
       ctx.fill();
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 24px Prompt, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(d.label, d.x, 92);
+      ctx.fillText(d.label, d.x, 90);
     });
 
-    // ข้อความหลัก HSE Smart Board
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 54px Prompt, sans-serif';
+    ctx.font = '800 52px Prompt, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('HSE Smart Board', 240, 72);
+    ctx.fillText('HSE Smart Board', 240, 68);
 
-    // ข้อความรองภาษาไทย
     ctx.fillStyle = '#fde68a';
-    ctx.font = '600 25px "Noto Sans Thai", Prompt, sans-serif';
-    ctx.fillText('นิทรรศการอัจฉริยะ • สุขภาพ ความปลอดภัย สิ่งแวดล้อม', 242, 128);
+    ctx.font = '600 24px "Noto Sans Thai", Prompt, sans-serif';
+    ctx.fillText('แตะแต่ละโซนบนบอร์ดเพื่อสำรวจแบบ Interactive AR', 242, 124);
 
     applyCanvasTextureToEntity(entityEl, c);
   });
 }
 
-/* สร้างปุ่ม 3D CTA เรืองแสงนำสายตาสำหรับทั้ง 3 โซน */
 function createZoneButtonTexture(entityEl, title, subtitle, bg1, bg2, borderColor) {
   const c = document.createElement('canvas');
   c.width = 512;
-  c.height = 140;
+  c.height = 132;
   const ctx = c.getContext('2d');
 
-  // เงาเรืองแสงรอบปุ่ม
   ctx.shadowColor = borderColor;
-  ctx.shadowBlur = 18;
+  ctx.shadowBlur = 16;
 
   const grad = ctx.createLinearGradient(0, 0, c.width, 0);
   grad.addColorStop(0, bg1);
   grad.addColorStop(1, bg2);
 
-  drawRoundedRect(ctx, 14, 14, c.width - 28, c.height - 28, 48);
+  drawRoundedRect(ctx, 14, 14, c.width - 28, c.height - 28, 46);
   ctx.fillStyle = grad;
   ctx.fill();
 
@@ -391,28 +393,27 @@ function createZoneButtonTexture(entityEl, title, subtitle, bg1, bg2, borderColo
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '800 34px Prompt, sans-serif';
-  ctx.fillText(title, c.width / 2, 54);
+  ctx.font = '800 32px Prompt, sans-serif';
+  ctx.fillText(title, c.width / 2, 50);
 
   ctx.fillStyle = '#f8fafc';
-  ctx.font = '600 24px "Noto Sans Thai", Prompt, sans-serif';
-  ctx.fillText(subtitle, c.width / 2, 95);
+  ctx.font = '600 23px "Noto Sans Thai", Prompt, sans-serif';
+  ctx.fillText(subtitle, c.width / 2, 89);
 
   applyCanvasTextureToEntity(entityEl, c);
 }
 
-/* สร้างปุ่มมุมขวาบน DID YOU KNOW? */
 function createQuizBadgeTexture(entityEl) {
   const c = document.createElement('canvas');
   c.width = 480;
-  c.height = 240;
+  c.height = 156;
   const ctx = c.getContext('2d');
 
-  const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
+  const grad = ctx.createLinearGradient(0, 0, c.width, 0);
   grad.addColorStop(0, '#0284c7');
   grad.addColorStop(1, '#2563eb');
 
-  drawRoundedRect(ctx, 14, 14, c.width - 28, c.height - 28, 44);
+  drawRoundedRect(ctx, 12, 12, c.width - 24, c.height - 24, 42);
   ctx.fillStyle = grad;
   ctx.fill();
 
@@ -420,29 +421,19 @@ function createQuizBadgeTexture(entityEl) {
   ctx.strokeStyle = '#fde047';
   ctx.stroke();
 
-  // ป้ายบนสีเหลือง
-  drawRoundedRect(ctx, 68, 32, 344, 52, 26);
   ctx.fillStyle = '#fde047';
-  ctx.fill();
-
-  ctx.fillStyle = '#0f172a';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '800 28px Prompt, sans-serif';
-  ctx.fillText('💡 DID YOU KNOW?', c.width / 2, 59);
+  ctx.font = '800 31px Prompt, sans-serif';
+  ctx.fillText('💡 DID YOU KNOW?', c.width / 2, 54);
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = '800 36px "Noto Sans Thai", Prompt, sans-serif';
-  ctx.fillText('HSE Quiz Challenge', c.width / 2, 132);
-
-  ctx.fillStyle = '#bae6fd';
-  ctx.font = '600 24px "Noto Sans Thai", Prompt, sans-serif';
-  ctx.fillText('แตะเพื่อเล่นเกม 3 ข้อ 👆', c.width / 2, 180);
+  ctx.font = '600 26px "Noto Sans Thai", Prompt, sans-serif';
+  ctx.fillText('แตะดูเกร็ดความรู้ & Quiz 👆', c.width / 2, 102);
 
   applyCanvasTextureToEntity(entityEl, c);
 }
 
-/* สร้าง Texture ลูกโลกสีเขียว-ฟ้า สำหรับโมเดลโซน Environment */
 function createEcoGlobeTexture(entityEl) {
   applyImageTextureOrFallback(entityEl, ASSETS_CONFIG.customGlobeTexture, () => {
     const c = document.createElement('canvas');
@@ -450,15 +441,13 @@ function createEcoGlobeTexture(entityEl) {
     c.height = 256;
     const ctx = c.getContext('2d');
 
-    // พื้นมหาสมุทรสีฟ้าใส
     const ocean = ctx.createLinearGradient(0, 0, 0, c.height);
-    ocean.addColorStop(0, '#0ea5e9');
+    ocean.addColorStop(0, '#38bdf8');
     ocean.addColorStop(0.5, '#0284c7');
     ocean.addColorStop(1, '#0369a1');
     ctx.fillStyle = ocean;
     ctx.fillRect(0, 0, c.width, c.height);
 
-    // วาดทวีปสีเขียวมรกตแบบ Stylized
     const continents = [
       { x: 95, y: 85, rx: 52, ry: 34, rot: 0.2 },
       { x: 135, y: 155, rx: 32, ry: 48, rot: -0.3 },
@@ -478,8 +467,7 @@ function createEcoGlobeTexture(entityEl) {
       ctx.restore();
     });
 
-    // เมฆจางๆ
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
     for (let i = 0; i < 8; i++) {
       ctx.beginPath();
       ctx.ellipse((i * 71 + 40) % 512, 36 + (i % 4) * 50, 38, 10, 0, 0, Math.PI * 2);
@@ -491,28 +479,25 @@ function createEcoGlobeTexture(entityEl) {
 }
 
 /* ============================================================================
-   4. A-Frame Custom Components (ต้องลงทะเบียนก่อน <a-scene> เริ่มทำงาน)
+   4. A-Frame Custom Components (แอนิเมชัน 2.5D & 3D แบบเรียลไทม์)
    ============================================================================ */
 
-/* [Component 1] เอฟเฟกต์ใบไม้ฤดูใบไม้ร่วงสีส้ม-ทองร่วงเบาๆ ด้านบน */
+/* [Component 1] ใบไม้ฤดูใบไม้ร่วงสีส้ม-ทองร่วงเบาๆ จากต้นไม้ด้านบน */
 AFRAME.registerComponent('autumn-leaves', {
   schema: {
-    count: { type: 'int', default: 24 },
-    width: { type: 'number', default: 1.2 },
-    height: { type: 'number', default: 0.9 },
-    depth: { type: 'number', default: 0.25 }
+    count: { type: 'int', default: 26 },
+    width: { type: 'number', default: 1.05 },
+    height: { type: 'number', default: 0.72 },
+    depth: { type: 'number', default: 0.22 }
   },
 
   init: function () {
     this.leaves = [];
-
     const createLeafMaterial = (hexColor) => {
       const c = document.createElement('canvas');
       c.width = 64;
       c.height = 64;
       const ctx = c.getContext('2d');
-
-      // วาดใบเมเปิล/ใบไม้ฤดูใบไม้ร่วงแบบเวกเตอร์
       ctx.translate(32, 32);
       ctx.fillStyle = hexColor;
       ctx.beginPath();
@@ -522,8 +507,6 @@ AFRAME.registerComponent('autumn-leaves', {
       ctx.quadraticCurveTo(-6, 22, -16, 12);
       ctx.quadraticCurveTo(-22, -8, 0, -24);
       ctx.fill();
-
-      // เส้นกลางใบ
       ctx.strokeStyle = 'rgba(255, 251, 235, 0.55)';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -533,73 +516,43 @@ AFRAME.registerComponent('autumn-leaves', {
 
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
-      return new THREE.MeshBasicMaterial({
-        map: tex,
-        transparent: true,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      });
+      return new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false });
     };
 
     const palette = ['#f97316', '#f59e0b', '#fbbf24', '#ea580c', '#fb923c'];
-    const materials = palette.map((col) => createLeafMaterial(col));
-    const geo = new THREE.PlaneGeometry(0.042, 0.042);
+    const materials = palette.map(createLeafMaterial);
+    const geo = new THREE.PlaneGeometry(0.036, 0.036);
 
-    const buildLeaves = () => {
-      for (let i = 0; i < this.data.count; i++) {
-        const mesh = new THREE.Mesh(geo, materials[i % materials.length]);
-        const startX = (Math.random() - 0.5) * this.data.width;
-        const startY = Math.random() * this.data.height - this.data.height * 0.2;
-        const startZ = (Math.random() - 0.5) * this.data.depth;
+    for (let i = 0; i < this.data.count; i++) {
+      const mesh = new THREE.Mesh(geo, materials[i % materials.length]);
+      const startX = (Math.random() - 0.5) * this.data.width;
+      const startY = Math.random() * this.data.height - this.data.height * 0.2;
+      const startZ = (Math.random() - 0.5) * this.data.depth;
 
-        mesh.position.set(startX, startY, startZ);
-        const s = 0.7 + Math.random() * 0.65;
-        mesh.scale.set(s, s, s);
+      mesh.position.set(startX, startY, startZ);
+      const s = 0.7 + Math.random() * 0.6;
+      mesh.scale.set(s, s, s);
+      this.el.object3D.add(mesh);
 
-        this.el.object3D.add(mesh);
-        this.leaves.push({
-          mesh,
-          baseX: startX,
-          speedY: 0.055 + Math.random() * 0.065,
-          swayAmp: 0.03 + Math.random() * 0.04,
-          swayFreq: 1.2 + Math.random() * 1.4,
-          phase: Math.random() * Math.PI * 2,
-          rotSpeedX: (Math.random() - 0.5) * 1.8,
-          rotSpeedY: (Math.random() - 0.5) * 2.2,
-          rotSpeedZ: (Math.random() - 0.5) * 1.5
-        });
-      }
-    };
-
-    if (ASSETS_CONFIG.customLeafPng) {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        const tex = new THREE.Texture(img);
-        tex.needsUpdate = true;
-        tex.colorSpace = THREE.SRGBColorSpace;
-        const customMat = new THREE.MeshBasicMaterial({
-          map: tex,
-          transparent: true,
-          side: THREE.DoubleSide,
-          depthWrite: false
-        });
-        materials.splice(0, materials.length, customMat);
-        buildLeaves();
-      };
-      img.onerror = buildLeaves;
-      img.src = ASSETS_CONFIG.customLeafPng;
-    } else {
-      buildLeaves();
+      this.leaves.push({
+        mesh,
+        baseX: startX,
+        speedY: 0.045 + Math.random() * 0.055,
+        swayAmp: 0.025 + Math.random() * 0.035,
+        swayFreq: 1.2 + Math.random() * 1.4,
+        phase: Math.random() * Math.PI * 2,
+        rotSpeedX: (Math.random() - 0.5) * 1.8,
+        rotSpeedY: (Math.random() - 0.5) * 2.2,
+        rotSpeedZ: (Math.random() - 0.5) * 1.5
+      });
     }
   },
 
   tick: function (time, delta) {
-    if (!this.leaves.length) return;
     const dt = Math.min(delta / 1000, 0.05);
     const t = time / 1000;
-    const topY = this.data.height * 0.55;
-    const bottomY = -this.data.height * 0.45;
+    const topY = this.data.height * 0.45;
+    const bottomY = -this.data.height * 0.55;
 
     for (let i = 0; i < this.leaves.length; i++) {
       const lf = this.leaves[i];
@@ -617,12 +570,84 @@ AFRAME.registerComponent('autumn-leaves', {
   }
 });
 
-/* [Component 2] คลื่นหัวใจ ECG Pulse กระพริบและลอยนูนสำหรับโซน Health */
+/* [Component 2] หัวใจเต้น 3D เหนือไอคอน Health */
+AFRAME.registerComponent('pulsing-heart', {
+  init: function () {
+    this.canvas = document.createElement('canvas');
+    this.canvas.width = 256;
+    this.canvas.height = 256;
+    this.ctx = this.canvas.getContext('2d');
+    this.lastDraw = 0;
+    this.texture = null;
+
+    const plane = this.el.querySelector('a-plane');
+    const attach = () => {
+      const mesh = plane.getObject3D('mesh');
+      if (!mesh) return;
+      this.texture = new THREE.CanvasTexture(this.canvas);
+      this.texture.colorSpace = THREE.SRGBColorSpace;
+      mesh.material.map = this.texture;
+      mesh.material.transparent = true;
+      mesh.material.needsUpdate = true;
+    };
+    if (plane.hasLoaded && plane.getObject3D('mesh')) attach();
+    else plane.addEventListener('loaded', attach, { once: true });
+  },
+
+  tick: function (time) {
+    if (!this.texture || time - this.lastDraw < 33) return;
+    this.lastDraw = time;
+
+    const ctx = this.ctx;
+    const t = time / 1000;
+    ctx.clearRect(0, 0, 256, 256);
+
+    const pulse = 1 + 0.14 * Math.pow(Math.max(0, Math.sin(t * 4.2)), 2);
+
+    // วงคลื่นแสงด้านหลัง
+    ctx.beginPath();
+    ctx.arc(128, 128, 86 * pulse, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(244, 63, 94, 0.24)';
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(128, 134);
+    ctx.scale(pulse, pulse);
+    ctx.shadowColor = '#fb7185';
+    ctx.shadowBlur = 20;
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.moveTo(0, 48);
+    ctx.bezierCurveTo(-86, -8, -88, -76, 0, -34);
+    ctx.bezierCurveTo(88, -76, 86, -8, 0, 48);
+    ctx.fill();
+
+    // เส้นชีพจรสีขาวบนหัวใจ
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 6;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-44, -6);
+    ctx.lineTo(-22, -6);
+    ctx.lineTo(-10, -28);
+    ctx.lineTo(6, 16);
+    ctx.lineTo(18, -12);
+    ctx.lineTo(28, -6);
+    ctx.lineTo(44, -6);
+    ctx.stroke();
+    ctx.restore();
+
+    this.texture.needsUpdate = true;
+  }
+});
+
+/* [Component 3] จอคลื่นหัวใจ ECG Pulse แบบเรียลไทม์ */
 AFRAME.registerComponent('ecg-pulse', {
   init: function () {
     this.canvas = document.createElement('canvas');
-    this.canvas.width = 512;
-    this.canvas.height = 320;
+    this.canvas.width = 480;
+    this.canvas.height = 300;
     this.ctx = this.canvas.getContext('2d');
     this.lastDraw = 0;
     this.texture = null;
@@ -638,14 +663,10 @@ AFRAME.registerComponent('ecg-pulse', {
       mesh.material.needsUpdate = true;
     };
 
-    if (plane.hasLoaded && plane.getObject3D('mesh')) {
-      attach();
-    } else {
-      plane.addEventListener('loaded', attach, { once: true });
-    }
+    if (plane.hasLoaded && plane.getObject3D('mesh')) attach();
+    else plane.addEventListener('loaded', attach, { once: true });
   },
 
-  // รูปคลื่นหัวใจ P-Q-R-S-T
   ecgWave: function (phase) {
     const p = phase % 1;
     if (p > 0.12 && p < 0.2) return -0.14 * Math.sin(((p - 0.12) / 0.08) * Math.PI);
@@ -657,86 +678,49 @@ AFRAME.registerComponent('ecg-pulse', {
   },
 
   tick: function (time) {
-    if (!this.texture) return;
-    if (time - this.lastDraw < 33) return; // ~30fps เพื่อประหยัดพลังงานมือถือ
+    if (!this.texture || time - this.lastDraw < 33) return;
     this.lastDraw = time;
 
     const ctx = this.ctx;
     const w = this.canvas.width;
     const h = this.canvas.height;
     const t = time / 1000;
-
     ctx.clearRect(0, 0, w, h);
 
-    // พื้นหลังจอมอนิเตอร์หัวใจแบบโปร่งแสง
-    drawRoundedRect(ctx, 8, 8, w - 16, h - 16, 30);
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    drawRoundedRect(ctx, 8, 8, w - 16, h - 16, 28);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
     ctx.fill();
     ctx.lineWidth = 4;
     ctx.strokeStyle = '#fb7185';
     ctx.stroke();
 
-    // ตารางกริด ECG จางๆ
-    ctx.strokeStyle = 'rgba(251, 113, 133, 0.14)';
-    ctx.lineWidth = 1;
-    for (let x = 32; x < w - 20; x += 32) {
-      ctx.beginPath();
-      ctx.moveTo(x, 20);
-      ctx.lineTo(x, h - 20);
-      ctx.stroke();
-    }
-    for (let y = 32; y < h - 20; y += 32) {
-      ctx.beginPath();
-      ctx.moveTo(20, y);
-      ctx.lineTo(w - 20, y);
-      ctx.stroke();
-    }
-
-    // วาดหัวใจเต้นด้านซ้ายบน
-    const beatScale = 1 + 0.14 * Math.max(0, Math.sin(t * 6.5));
-    ctx.save();
-    ctx.translate(64, 62);
-    ctx.scale(beatScale, beatScale);
-    ctx.fillStyle = '#f43f5e';
-    ctx.shadowColor = '#fb7185';
-    ctx.shadowBlur = 16;
-    ctx.beginPath();
-    ctx.moveTo(0, 12);
-    ctx.bezierCurveTo(-22, -6, -24, -26, 0, -12);
-    ctx.bezierCurveTo(24, -26, 22, -6, 0, 12);
-    ctx.fill();
-    ctx.restore();
-
     ctx.fillStyle = '#fda4af';
     ctx.font = 'bold 26px Prompt, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('HEALTH PULSE • 72 BPM', 102, 68);
+    ctx.fillText('❤️ LIVE ECG • 72 BPM', 28, 52);
 
-    // วาดเส้นคลื่นหัวใจ ECG วิ่งต่อเนื่อง
-    const baseline = 205;
-    const amp = 78;
-    const scroll = (t * 0.65) % 1;
+    const baseline = 185;
+    const amp = 74;
+    const scroll = (t * 0.68) % 1;
 
     ctx.save();
     ctx.beginPath();
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 6;
     ctx.strokeStyle = '#34d399';
     ctx.shadowColor = '#34d399';
     ctx.shadowBlur = 14;
-
-    for (let px = 28; px <= w - 28; px += 4) {
-      const normX = (px - 28) / (w - 56);
+    for (let px = 26; px <= w - 26; px += 4) {
+      const normX = (px - 26) / (w - 52);
       const y = baseline + this.ecgWave(normX * 2.2 - scroll * 2.2) * amp;
-      if (px === 28) ctx.moveTo(px, y);
+      if (px === 26) ctx.moveTo(px, y);
       else ctx.lineTo(px, y);
     }
     ctx.stroke();
     ctx.restore();
 
-    // จุดไฟวิ่งที่ปลายขวา
     const endY = baseline + this.ecgWave(2.2 - scroll * 2.2) * amp;
     ctx.beginPath();
-    ctx.arc(w - 28, endY, 7, 0, Math.PI * 2);
+    ctx.arc(w - 26, endY, 7, 0, Math.PI * 2);
     ctx.fillStyle = '#ffffff';
     ctx.fill();
 
@@ -744,7 +728,7 @@ AFRAME.registerComponent('ecg-pulse', {
   }
 });
 
-/* [Component 3] มาสคอตพนักงานสวมหมวกนิรภัย (2.5D Sprite Animation โบกมือ) */
+/* [Component 4] มาสคอตพนักงานหญิงสวมหมวกนิรภัย (2.5D Sprite โบกมือให้เข้ากับบอร์ดจริง) */
 AFRAME.registerComponent('safety-mascot', {
   init: function () {
     this.canvas = document.createElement('canvas');
@@ -759,7 +743,6 @@ AFRAME.registerComponent('safety-mascot', {
     const attach = () => {
       const mesh = plane.getObject3D('mesh');
       if (!mesh) return;
-
       if (ASSETS_CONFIG.customMascotPng) {
         const img = new Image();
         img.crossOrigin = 'anonymous';
@@ -778,7 +761,6 @@ AFRAME.registerComponent('safety-mascot', {
         this.initProceduralTexture(mesh);
       }
     };
-
     if (plane.hasLoaded && plane.getObject3D('mesh')) attach();
     else plane.addEventListener('loaded', attach, { once: true });
   },
@@ -792,17 +774,16 @@ AFRAME.registerComponent('safety-mascot', {
   },
 
   tick: function (time) {
-    if (this.useCustomSprite || !this.texture) return;
-    if (time - this.lastDraw < 33) return;
+    if (this.useCustomSprite || !this.texture || time - this.lastDraw < 33) return;
     this.lastDraw = time;
 
     const ctx = this.ctx;
     const t = time / 1000;
     ctx.clearRect(0, 0, 512, 560);
 
-    // กล่องข้อความลอยเหนือหัวมาสคอต
-    const bobBubble = Math.sin(t * 3.2) * 5;
-    drawRoundedRect(ctx, 118, 22 + bobBubble, 276, 62, 26);
+    // กล่องข้อความลอยเหนือหมวก
+    const bobBubble = Math.sin(t * 3.5) * 5;
+    drawRoundedRect(ctx, 114, 18 + bobBubble, 284, 58, 24);
     ctx.fillStyle = '#0f172a';
     ctx.fill();
     ctx.lineWidth = 4;
@@ -810,158 +791,287 @@ AFRAME.registerComponent('safety-mascot', {
     ctx.stroke();
 
     ctx.fillStyle = '#fde047';
-    ctx.font = '800 26px Prompt, sans-serif';
+    ctx.font = '800 25px Prompt, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('SAFETY FIRST! 🦺', 256, 54 + bobBubble);
+    ctx.fillText('SAFETY FIRST! ⛑️', 256, 48 + bobBubble);
 
-    // เงาใต้เท้า
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-    ctx.beginPath();
-    ctx.ellipse(256, 516, 95, 16, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // ลำตัว & เสื้อนิรภัยสะท้อนแสง (Hi-Vis Vest)
     ctx.save();
-    ctx.translate(256, 360);
+    ctx.translate(256, 365);
 
-    // แขนซ้าย
-    ctx.strokeStyle = '#1d4ed8';
-    ctx.lineWidth = 34;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-64, -22);
-    ctx.lineTo(-104, 48);
-    ctx.stroke();
-    // ถุงมือซ้าย
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.arc(-106, 56, 20, 0, Math.PI * 2);
-    ctx.fill();
-
-    // แขนขวาโบกมือทักทาย!
-    const waveAngle = -0.75 + Math.sin(t * 5.2) * 0.42;
+    // แขนขวา (ฝั่งซ้ายของภาพ) ยกโบกมือทักทาย
+    const waveAngle = -0.5 + Math.sin(t * 5.8) * 0.42;
     ctx.save();
-    ctx.translate(64, -22);
+    ctx.translate(-68, -22);
     ctx.rotate(waveAngle);
-    ctx.strokeStyle = '#1d4ed8';
+    ctx.strokeStyle = '#2563eb';
     ctx.lineWidth = 34;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(66, -42);
+    ctx.lineTo(-68, -46);
     ctx.stroke();
-    // ถุงมือขวา
-    ctx.fillStyle = '#f8fafc';
+    ctx.fillStyle = '#fed7aa';
     ctx.beginPath();
-    ctx.arc(72, -46, 21, 0, Math.PI * 2);
+    ctx.arc(-74, -52, 21, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // ขา
-    ctx.fillStyle = '#1e293b';
-    drawRoundedRect(ctx, -48, 72, 38, 76, 16);
-    ctx.fill();
-    drawRoundedRect(ctx, 10, 72, 38, 76, 16);
-    ctx.fill();
-
-    // รองเท้านิรภัย
-    ctx.fillStyle = '#0f172a';
-    drawRoundedRect(ctx, -56, 134, 50, 24, 10);
-    ctx.fill();
-    drawRoundedRect(ctx, 6, 134, 50, 24, 10);
-    ctx.fill();
-
-    // เสื้อยืดช่างด้านใน
-    drawRoundedRect(ctx, -68, -46, 136, 128, 30);
-    ctx.fillStyle = '#1d4ed8';
-    ctx.fill();
-
-    // เสื้อกั๊กสะท้อนแสงสีส้ม-เหลือง
-    drawRoundedRect(ctx, -66, -44, 132, 122, 26);
-    ctx.fillStyle = '#f97316';
-    ctx.fill();
-    // แถบสะท้อนแสง
-    ctx.fillStyle = '#fde047';
-    ctx.fillRect(-64, 24, 128, 16);
-    ctx.fillRect(-64, 50, 128, 14);
-    ctx.fillRect(-44, -44, 18, 122);
-    ctx.fillRect(26, -44, 18, 122);
-
-    // ศีรษะ
+    // แขนซ้าย (ฝั่งขวาของภาพ)
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 34;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(68, -22);
+    ctx.lineTo(96, 56);
+    ctx.stroke();
     ctx.fillStyle = '#fed7aa';
     ctx.beginPath();
-    ctx.arc(0, -108, 66, 0, Math.PI * 2);
+    ctx.arc(98, 64, 20, 0, Math.PI * 2);
     ctx.fill();
 
-    // แว่นตานิรภัยใส
-    ctx.fillStyle = 'rgba(186, 230, 253, 0.55)';
-    ctx.strokeStyle = '#0284c7';
-    ctx.lineWidth = 4;
-    drawRoundedRect(ctx, -46, -124, 40, 26, 9);
+    // ผมบ๊อบสีน้ำตาลด้านหลังศีรษะ
+    ctx.fillStyle = '#5c3317';
+    ctx.beginPath();
+    ctx.arc(0, -104, 76, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
-    drawRoundedRect(ctx, 6, -124, 40, 26, 9);
+
+    // ลำตัวเสื้อช่างสีน้ำเงินสด (ตรงตามคาแรกเตอร์บนบอร์ด)
+    drawRoundedRect(ctx, -68, -46, 136, 152, 28);
+    ctx.fillStyle = '#2563eb';
     ctx.fill();
+
+    // ซิปและกระเป๋าเสื้อสีขาว
+    ctx.strokeStyle = '#93c5fd';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, -40);
+    ctx.lineTo(0, 100);
     ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    drawRoundedRect(ctx, -50, 22, 34, 34, 8);
+    ctx.fill();
+    drawRoundedRect(ctx, 16, 22, 34, 34, 8);
+    ctx.fill();
+
+    // ตรากากบาทสีเขียวบนอกซ้าย
+    ctx.beginPath();
+    ctx.arc(33, -12, 16, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.fillStyle = '#16a34a';
+    ctx.fillRect(29, -21, 8, 18);
+    ctx.fillRect(24, -16, 18, 8);
+
+    // ใบหน้า
+    ctx.fillStyle = '#fed7aa';
+    ctx.beginPath();
+    ctx.arc(0, -106, 66, 0, Math.PI * 2);
+    ctx.fill();
+
+    // แก้มอมชมพู
+    ctx.fillStyle = 'rgba(251, 113, 133, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(-38, -94, 12, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(38, -94, 12, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
 
     // ดวงตากระพริบเป็นจังหวะ
-    const isBlinking = Math.sin(t * 2.1) > 0.96;
-    ctx.fillStyle = '#0f172a';
+    const isBlinking = Math.sin(t * 2.2) > 0.96;
+    ctx.fillStyle = '#1e293b';
     if (isBlinking) {
       ctx.fillRect(-34, -112, 16, 4);
       ctx.fillRect(18, -112, 16, 4);
     } else {
       ctx.beginPath();
-      ctx.arc(-26, -111, 6.5, 0, Math.PI * 2);
-      ctx.arc(26, -111, 6.5, 0, Math.PI * 2);
+      ctx.arc(-26, -112, 7.5, 0, Math.PI * 2);
+      ctx.arc(26, -112, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-28, -115, 2.5, 0, Math.PI * 2);
+      ctx.arc(24, -115, 2.5, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // รอยยิ้มเป็นมิตร
-    ctx.strokeStyle = '#9a3412';
-    ctx.lineWidth = 5;
+    // รอยยิ้มกว้างสดใส
+    ctx.fillStyle = '#f43f5e';
     ctx.beginPath();
-    ctx.arc(0, -90, 22, 0.15 * Math.PI, 0.85 * Math.PI);
-    ctx.stroke();
+    ctx.arc(0, -88, 18, 0, Math.PI);
+    ctx.fill();
 
-    // หมวกนิรภัยสีเหลือง (Hard Hat)
+    // หน้าม้าผมน้ำตาล
+    ctx.fillStyle = '#5c3317';
+    ctx.beginPath();
+    ctx.arc(-26, -138, 28, 0, Math.PI);
+    ctx.arc(24, -138, 28, 0, Math.PI);
+    ctx.fill();
+
+    // หมวกนิรภัยสีเหลือง + ตรากากบาทสีเขียวตรงกลาง (เหมือนบนบอร์ด)
     ctx.fillStyle = '#facc15';
     ctx.beginPath();
-    ctx.arc(0, -128, 72, Math.PI, 0);
+    ctx.arc(0, -132, 74, Math.PI, 0);
     ctx.fill();
-    // ปีกหมวก
-    drawRoundedRect(ctx, -84, -134, 168, 20, 10);
+    drawRoundedRect(ctx, -86, -138, 172, 20, 10);
     ctx.fillStyle = '#eab308';
     ctx.fill();
-    // สันหมวกด้านบน
-    drawRoundedRect(ctx, -14, -204, 28, 68, 12);
-    ctx.fillStyle = '#fde047';
+
+    ctx.beginPath();
+    ctx.arc(0, -166, 20, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
     ctx.fill();
-    // โลโก้ HSE หน้าหมวก
-    ctx.fillStyle = '#0f172a';
-    ctx.font = '800 18px Prompt, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('HSE', 0, -152);
+    ctx.fillStyle = '#16a34a';
+    ctx.fillRect(-4, -177, 8, 22);
+    ctx.fillRect(-11, -170, 22, 8);
 
     ctx.restore();
     this.texture.needsUpdate = true;
   }
 });
 
+/* [Component 5] ไอคอนอุปกรณ์ PPE ลอยขยับเบาๆ เหนือถุงมือ แว่นตา เสื้อสะท้อนแสง */
+AFRAME.registerComponent('ppe-floating-icons', {
+  init: function () {
+    this.canvas = document.createElement('canvas');
+    this.canvas.width = 440;
+    this.canvas.height = 160;
+    this.ctx = this.canvas.getContext('2d');
+    this.lastDraw = 0;
+    this.texture = null;
+
+    const plane = this.el.querySelector('a-plane');
+    const attach = () => {
+      const mesh = plane.getObject3D('mesh');
+      if (!mesh) return;
+      this.texture = new THREE.CanvasTexture(this.canvas);
+      this.texture.colorSpace = THREE.SRGBColorSpace;
+      mesh.material.map = this.texture;
+      mesh.material.transparent = true;
+      mesh.material.needsUpdate = true;
+    };
+    if (plane.hasLoaded && plane.getObject3D('mesh')) attach();
+    else plane.addEventListener('loaded', attach, { once: true });
+  },
+
+  tick: function (time) {
+    if (!this.texture || time - this.lastDraw < 40) return;
+    this.lastDraw = time;
+
+    const ctx = this.ctx;
+    const t = time / 1000;
+    ctx.clearRect(0, 0, 440, 160);
+
+    const items = [
+      { x: 75, icon: '🧤', label: 'ถุงมือ', phase: 0 },
+      { x: 220, icon: '🥽', label: 'แว่นตา', phase: 1.5 },
+      { x: 365, icon: '🦺', label: 'เสื้อกั๊ก', phase: 3.0 }
+    ];
+
+    items.forEach((it) => {
+      const dy = Math.sin(t * 3.2 + it.phase) * 9;
+      ctx.beginPath();
+      ctx.arc(it.x, 76 + dy, 46, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#fbbf24';
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '38px sans-serif';
+      ctx.fillText(it.icon, it.x, 66 + dy);
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 17px "Noto Sans Thai", sans-serif';
+      ctx.fillText(it.label, it.x, 102 + dy);
+    });
+
+    this.texture.needsUpdate = true;
+  }
+});
+
+/* [Component 6] รถรักษ์โลกขับเคลื่อนเบาๆ บนถนนด้านล่างบอร์ด */
+AFRAME.registerComponent('eco-car', {
+  init: function () {
+    this.canvas = document.createElement('canvas');
+    this.canvas.width = 256;
+    this.canvas.height = 170;
+    this.ctx = this.canvas.getContext('2d');
+    this.lastDraw = 0;
+    this.texture = null;
+
+    const plane = this.el.querySelector('a-plane');
+    const attach = () => {
+      const mesh = plane.getObject3D('mesh');
+      if (!mesh) return;
+      this.texture = new THREE.CanvasTexture(this.canvas);
+      this.texture.colorSpace = THREE.SRGBColorSpace;
+      mesh.material.map = this.texture;
+      mesh.material.transparent = true;
+      mesh.material.needsUpdate = true;
+    };
+    if (plane.hasLoaded && plane.getObject3D('mesh')) attach();
+    else plane.addEventListener('loaded', attach, { once: true });
+  },
+
+  tick: function (time) {
+    if (!this.texture || time - this.lastDraw < 40) return;
+    this.lastDraw = time;
+
+    const ctx = this.ctx;
+    const t = time / 1000;
+    ctx.clearRect(0, 0, 256, 170);
+
+    const bounce = Math.abs(Math.sin(t * 7)) * 4;
+    // ไอเสียใบไม้ลอยด้านหลังรถ
+    const leafDrift = (t * 32) % 45;
+    ctx.globalAlpha = 1 - leafDrift / 45;
+    ctx.font = '24px sans-serif';
+    ctx.fillText('🌿', 185 + leafDrift * 0.7, 96 - leafDrift * 0.6);
+    ctx.globalAlpha = 1;
+
+    // ตัวรถสีเขียว Eco
+    drawRoundedRect(ctx, 56, 62 - bounce, 130, 52, 20);
+    ctx.fillStyle = '#22c55e';
+    ctx.fill();
+    drawRoundedRect(ctx, 76, 36 - bounce, 84, 38, 16);
+    ctx.fillStyle = '#4ade80';
+    ctx.fill();
+
+    // หน้าต่าง
+    drawRoundedRect(ctx, 88, 44 - bounce, 28, 22, 6);
+    drawRoundedRect(ctx, 122, 44 - bounce, 28, 22, 6);
+    ctx.fillStyle = '#bae6fd';
+    ctx.fill();
+
+    // ล้อรถ
+    [88, 154].forEach((wx) => {
+      ctx.beginPath();
+      ctx.arc(wx, 118, 17, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(wx, 118, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fill();
+    });
+
+    this.texture.needsUpdate = true;
+  }
+});
+
 /* ============================================================================
-   5. สถานะของเกม & Gamification (H - S - E 0/3 + Quiz + Certificate)
+   5. สถานะของเกม & Gamification (H - S - E 0/3 + DID YOU KNOW + Certificate)
    ============================================================================ */
 const appState = {
   targetFound: false,
   demoMode: false,
   activeModal: null,
   lastTapTime: 0,
-  explored: {
-    health: false,
-    safety: false,
-    environment: false
-  },
+  explored: { health: false, safety: false, environment: false },
+  dykFilter: 'all',
   quizCompleted: false,
   quizPassed: false,
   quizIndex: 0,
@@ -978,7 +1088,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
 }
 
 /* ============================================================================
@@ -1009,14 +1119,12 @@ function launchConfetti() {
     frame++;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     let alive = false;
-
     pieces.forEach((p) => {
       p.x += p.vx;
       p.y += p.vy;
       p.vy += 0.08;
       p.rot += p.vRot;
       if (p.y < canvas.height + 30) alive = true;
-
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate((p.rot * Math.PI) / 180);
@@ -1024,19 +1132,14 @@ function launchConfetti() {
       ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
       ctx.restore();
     });
-
-    if (alive && frame < 240) {
-      requestAnimationFrame(animate);
-    } else {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
+    if (alive && frame < 240) requestAnimationFrame(animate);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
-
   requestAnimationFrame(animate);
 }
 
 /* ============================================================================
-   7. อัปเดตความคืบหน้า Mission Progress Bar & เงื่อนไขรับเกียรติบัตร
+   7. Mission Progress Bar & เงื่อนไขเกียรติบัตร
    ============================================================================ */
 function updateMissionProgress() {
   const doneCount = ['health', 'safety', 'environment'].filter((k) => appState.explored[k]).length;
@@ -1051,12 +1154,9 @@ function updateMissionProgress() {
   if (appState.explored.environment) document.getElementById('badge-environment')?.classList.add('completed');
   if (appState.quizCompleted) document.getElementById('badge-quiz')?.classList.add('completed');
 
-  const allThreeExplored = doneCount === 3;
-  if ((allThreeExplored || appState.quizPassed) && !appState.certificateUnlocked) {
+  if ((doneCount === 3 || appState.quizPassed) && !appState.certificateUnlocked) {
     appState.certificateUnlocked = true;
     document.getElementById('btn-open-cert-mini')?.classList.remove('hidden');
-
-    // แสดง Confetti + ป๊อปอัปเกียรติบัตรทันทีที่ปิดหรือหลังดีเลย์เล็กน้อย
     setTimeout(() => {
       launchConfetti();
       sfx.playFanfare();
@@ -1076,7 +1176,7 @@ function markZoneExplored(zone) {
 }
 
 /* ============================================================================
-   8. จัดการ Modals (Health, Safety, Environment, Quiz, Certificate, Snapshot)
+   8. จัดการ Modals (Health, Safety, Environment, DID YOU KNOW, Certificate)
    ============================================================================ */
 function closeAllModals() {
   document.querySelectorAll('.ar-modal').forEach((m) => m.classList.add('hidden'));
@@ -1089,18 +1189,13 @@ function openModal(modalId, zoneKey = null) {
   const modal = document.getElementById(modalId);
   const backdrop = document.getElementById('modal-backdrop');
   if (!modal) return;
-
   backdrop?.classList.remove('hidden');
   modal.classList.remove('hidden');
   appState.activeModal = modalId;
   sfx.playTap();
-
-  if (zoneKey) {
-    markZoneExplored(zoneKey);
-  }
+  if (zoneKey) markZoneExplored(zoneKey);
 }
 
-/* โซน Health: สลับแท็บอาหาร / ออกกำลังกาย / สุขภาพจิต */
 function renderHealthTab(tabKey) {
   const data = HEALTH_TIPS[tabKey];
   const box = document.getElementById('health-card-content');
@@ -1119,7 +1214,6 @@ function renderHealthTab(tabKey) {
   `;
 }
 
-/* โซน Safety: PPE Ready Check */
 function updatePPEProgress() {
   const boxes = Array.from(document.querySelectorAll('.ppe-checkbox'));
   const checked = boxes.filter((b) => b.checked).length;
@@ -1140,13 +1234,9 @@ function updatePPEProgress() {
   }
 }
 
-/* โซน Environment: Eco Impact Calculator */
 function updateEcoImpact() {
   const habits = Array.from(document.querySelectorAll('.eco-habit'));
-  let co2 = 0;
-  let water = 0;
-  let kwh = 0;
-
+  let co2 = 0, water = 0, kwh = 0;
   habits.forEach((h) => {
     if (h.checked) {
       co2 += Number(h.dataset.co2 || 0);
@@ -1154,19 +1244,64 @@ function updateEcoImpact() {
       kwh += Number(h.dataset.kwh || 0);
     }
   });
-
   document.getElementById('eco-co2').textContent = co2.toLocaleString('th-TH');
   document.getElementById('eco-water').textContent = water.toLocaleString('th-TH');
   document.getElementById('eco-kwh').textContent = kwh.toLocaleString('th-TH');
 }
 
-/* โซนพิเศษ: HSE Quiz Challenge (3 คำถาม) */
-function startQuiz() {
+/* โซนลูกโลก DID YOU KNOW?: เกร็ดความรู้ + สลับไปเล่น Quiz */
+function renderDidYouKnowFacts(filter = 'all') {
+  appState.dykFilter = filter;
+  document.querySelectorAll('[data-dyk-cat]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.dykCat === filter);
+  });
+
+  const listEl = document.getElementById('dyk-facts-list');
+  if (!listEl) return;
+
+  const items = filter === 'all'
+    ? DID_YOU_KNOW_FACTS
+    : DID_YOU_KNOW_FACTS.filter((f) => f.category === filter);
+
+  listEl.innerHTML = items.map((f) => `
+    <article class="dyk-fact-card cat-${f.category}">
+      <div class="dyk-fact-head">
+        <span class="dyk-fact-badge">${f.badge}</span>
+        <span class="dyk-fact-stat">${f.stat}</span>
+      </div>
+      <h4>${f.title}</h4>
+      <p>${f.detail}</p>
+    </article>
+  `).join('');
+}
+
+function switchDidYouKnowMode(mode) {
+  document.querySelectorAll('[data-dyk-mode]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.dykMode === mode);
+  });
+  const factsPanel = document.getElementById('dyk-facts-panel');
+  const quizBody = document.getElementById('quiz-body');
+  if (mode === 'facts') {
+    factsPanel?.classList.remove('hidden');
+    quizBody?.classList.add('hidden');
+  } else {
+    factsPanel?.classList.add('hidden');
+    quizBody?.classList.remove('hidden');
+    startQuizQuestions();
+  }
+}
+
+function openDidYouKnowModal(defaultMode = 'facts') {
+  renderDidYouKnowFacts(appState.dykFilter);
+  openModal('modal-quiz');
+  switchDidYouKnowMode(defaultMode);
+}
+
+function startQuizQuestions() {
   appState.quizIndex = 0;
   appState.quizScore = 0;
   appState.quizAnswered = false;
   renderQuizQuestion();
-  openModal('modal-quiz');
 }
 
 function renderQuizQuestion() {
@@ -1189,15 +1324,15 @@ function renderQuizQuestion() {
         </p>
         <div class="modal-footer-actions">
           <button id="btn-quiz-retry" class="btn-secondary">เล่นใหม่อีกครั้ง</button>
-          <button id="btn-quiz-done" class="btn-primary">${passed ? '🏆 ดูเกียรติบัตร' : 'ปิดหน้าต่าง'}</button>
+          <button id="btn-quiz-done" class="btn-primary">${passed ? '🏆 ดูเกียรติบัตร' : 'ดูเกร็ดความรู้ต่อ'}</button>
         </div>
       </div>
     `;
 
-    document.getElementById('btn-quiz-retry')?.addEventListener('click', startQuiz);
+    document.getElementById('btn-quiz-retry')?.addEventListener('click', startQuizQuestions);
     document.getElementById('btn-quiz-done')?.addEventListener('click', () => {
       if (appState.certificateUnlocked) openCertificateModal();
-      else closeAllModals();
+      else switchDidYouKnowMode('facts');
     });
 
     if (passed) {
@@ -1215,9 +1350,7 @@ function renderQuizQuestion() {
     <div class="quiz-progress">คำถามข้อที่ ${appState.quizIndex + 1} / ${QUIZ_QUESTIONS.length} • หมวด ${q.zone}</div>
     <p class="quiz-question">${q.question}</p>
     <div class="quiz-options">
-      ${q.options
-        .map((opt, idx) => `<button class="quiz-option" data-opt-idx="${idx}">${opt}</button>`)
-        .join('')}
+      ${q.options.map((opt, idx) => `<button class="quiz-option" data-opt-idx="${idx}">${opt}</button>`).join('')}
     </div>
     <div id="quiz-explain-area"></div>
   `;
@@ -1240,8 +1373,7 @@ function handleQuizAnswer(selectedIdx) {
     sfx.playWrong();
   }
 
-  const optionBtns = document.querySelectorAll('#quiz-body .quiz-option');
-  optionBtns.forEach((btn, idx) => {
+  document.querySelectorAll('#quiz-body .quiz-option').forEach((btn, idx) => {
     btn.disabled = true;
     if (idx === q.correctIndex) btn.classList.add('correct');
     else if (idx === selectedIdx && !isCorrect) btn.classList.add('wrong');
@@ -1268,11 +1400,7 @@ function handleQuizAnswer(selectedIdx) {
 /* เกียรติบัตรดิจิทัล HSE Champion */
 function openCertificateModal() {
   const dateEl = document.getElementById('cert-date-display');
-  const today = new Date().toLocaleDateString('th-TH', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  });
+  const today = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
   if (dateEl) dateEl.textContent = `ออกให้ ณ วันที่ ${today}`;
 
   const badgesEl = document.getElementById('cert-badges-earned');
@@ -1284,7 +1412,6 @@ function openCertificateModal() {
     if (appState.quizPassed) list.push('<span>🎯 Quiz Master</span>');
     badgesEl.innerHTML = list.length ? list.join('') : '<span>🏆 HSE Champion</span>';
   }
-
   openModal('modal-certificate');
 }
 
@@ -1294,14 +1421,12 @@ function downloadCertificatePNG() {
   c.height = 840;
   const ctx = c.getContext('2d');
 
-  // พื้นหลังเกียรติบัตรหรูหรา
   const bg = ctx.createRadialGradient(600, 120, 60, 600, 420, 720);
   bg.addColorStop(0, '#1e293b');
   bg.addColorStop(1, '#091122');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, c.width, c.height);
 
-  // กรอบทอง 2 ชั้น
   ctx.strokeStyle = '#fbbf24';
   ctx.lineWidth = 10;
   ctx.strokeRect(32, 32, c.width - 64, c.height - 64);
@@ -1309,7 +1434,6 @@ function downloadCertificatePNG() {
   ctx.lineWidth = 3;
   ctx.strokeRect(52, 52, c.width - 104, c.height - 104);
 
-  // ริบบิ้นบน
   drawRoundedRect(ctx, 410, 96, 380, 56, 28);
   ctx.fillStyle = '#fbbf24';
   ctx.fill();
@@ -1327,7 +1451,6 @@ function downloadCertificatePNG() {
   ctx.font = '400 26px "Noto Sans Thai", Prompt, sans-serif';
   ctx.fillText('ขอมอบเกียรติบัตรฉบับนี้เพื่อแสดงว่า', 600, 275);
 
-  // ชื่อผู้รับเกียรติบัตร
   ctx.fillStyle = '#fde047';
   ctx.font = '800 58px "Noto Sans Thai", Prompt, sans-serif';
   ctx.fillText(appState.recipientName || 'ผู้พิชิตภารกิจ HSE', 600, 365);
@@ -1344,7 +1467,6 @@ function downloadCertificatePNG() {
   ctx.fillText('ได้ผ่านการเรียนรู้และร่วมกิจกรรมในบอร์ดนิทรรศการ Interactive WebAR', 600, 480);
   ctx.fillText('หัวข้อ Health (สุขภาพ) • Safety (ความปลอดภัย) • Environment (สิ่งแวดล้อม)', 600, 526);
 
-  // ตรา H - S - E
   const seal = [
     { x: 430, color: '#fb7185', text: 'H • Health' },
     { x: 600, color: '#fbbf24', text: 'S • Safety' },
@@ -1373,7 +1495,7 @@ function downloadCertificatePNG() {
 }
 
 /* ============================================================================
-   9. ถ่ายภาพหน้าจอ AR (Capture Snapshot: Camera Video + WebGL 3D + Watermark)
+   9. ถ่ายภาพหน้าจอ AR (Capture Snapshot)
    ============================================================================ */
 let latestSnapshotBlob = null;
 
@@ -1381,13 +1503,11 @@ function captureARSnapshot() {
   const sceneEl = document.getElementById('ar-scene');
   const glCanvas = sceneEl && sceneEl.canvas;
   const videoEl = document.querySelector('video');
-
   if (!glCanvas) {
     showToast('ไม่พบแคนวาส AR สำหรับบันทึกภาพ');
     return;
   }
 
-  // เอฟเฟกต์แฟลช & เสียงชัตเตอร์
   const flash = document.getElementById('flash-overlay');
   if (flash) {
     flash.classList.add('flash');
@@ -1395,7 +1515,6 @@ function captureARSnapshot() {
   }
   sfx.playShutter();
 
-  // บังคับเรนเดอร์เฟรมล่าสุดก่อนจับภาพ
   if (sceneEl.renderer && sceneEl.object3D && sceneEl.camera) {
     sceneEl.renderer.render(sceneEl.object3D, sceneEl.camera);
   }
@@ -1409,31 +1528,27 @@ function captureARSnapshot() {
   out.height = h;
   const ctx = out.getContext('2d');
 
-  // 1) วาดภาพจากกล้อง (คำนวณแบบ object-fit: cover ให้ตรงหน้าจอจริง)
-  if (videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+  if (!appState.demoMode && videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
     const vw = videoEl.videoWidth;
     const vh = videoEl.videoHeight;
     const scale = Math.max(w / vw, h / vh);
     const drawW = vw * scale;
     const drawH = vh * scale;
-    const offsetX = (w - drawW) / 2;
-    const offsetY = (h - drawH) / 2;
-    ctx.drawImage(videoEl, offsetX, offsetY, drawW, drawH);
+    ctx.drawImage(videoEl, (w - drawW) / 2, (h - drawH) / 2, drawW, drawH);
   } else {
-    // กรณี Demo Mode (ไม่มีกล้อง) ใช้พื้นหลังสตูดิโอ
+    // พื้นหลังสดใสในโหมดรูปบอร์ดจริง
     const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, '#0f172a');
-    bg.addColorStop(1, '#020617');
+    bg.addColorStop(0, '#e0f2fe');
+    bg.addColorStop(0.55, '#bae6fd');
+    bg.addColorStop(1, '#dcfce7');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
   }
 
-  // 2) วาดเลเยอร์ 3D AR จาก A-Frame ทับด้านบน
   ctx.drawImage(glCanvas, 0, 0, w, h);
 
-  // 3) ใส่กรอบลายน้ำ HSE Smart Board ด้านล่าง
-  const barH = Math.round(78 * dpr);
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+  const barH = Math.round(76 * dpr);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
   ctx.fillRect(0, h - barH, w, barH);
   ctx.fillStyle = '#fbbf24';
   ctx.fillRect(0, h - barH, w, Math.round(3 * dpr));
@@ -1450,53 +1565,95 @@ function captureARSnapshot() {
   ctx.fillText(`Health • Safety • Environment | ${nowStr}`, Math.round(20 * dpr), h - barH * 0.28);
 
   const dataUrl = out.toDataURL('image/png');
-  out.toBlob((blob) => {
-    latestSnapshotBlob = blob;
-  }, 'image/png');
+  out.toBlob((blob) => { latestSnapshotBlob = blob; }, 'image/png');
 
-  const previewImg = document.getElementById('snapshot-preview-img');
-  const dlLink = document.getElementById('btn-download-snapshot');
-  if (previewImg) previewImg.src = dataUrl;
-  if (dlLink) dlLink.href = dataUrl;
-
+  document.getElementById('snapshot-preview-img').src = dataUrl;
+  document.getElementById('btn-download-snapshot').href = dataUrl;
   openModal('modal-snapshot');
 }
 
 /* ============================================================================
-   10. โหมดจำลอง (Preview Mode) กรณีเปิดบนคอมพิวเตอร์ที่ไม่มีกล้อง
+   10. โหมดรูปบอร์ดจริง (Board Preview Mode) — แสดงภาพบอร์ดจริงเต็มจอ + 3D ซ้อนพอดีเป๊ะ
    ============================================================================ */
-function enableDemoPreviewMode() {
+function fitBoardToViewport() {
+  if (!appState.demoMode) return;
+  const targetEl = document.getElementById('ar-target');
+  if (!targetEl) return;
+  const aspect = window.innerWidth / window.innerHeight;
+  // คำนวณระยะ z ให้บอร์ดกว้างพอดีกับหน้าจอมือถือและคอมพิวเตอร์โดยไม่ล้นขอบ
+  const distZ = aspect < 0.85 ? -1.42 : aspect < 1.25 ? -1.12 : -0.92;
+  const posY = aspect < 0.85 ? -0.02 : -0.01;
+  targetEl.setAttribute('position', `0 ${posY} ${distZ}`);
+}
+
+function enableBoardPreviewMode() {
   appState.demoMode = true;
+  document.body.classList.add('board-preview-active');
   document.getElementById('error-overlay')?.classList.add('hidden');
   document.getElementById('loading-overlay')?.classList.add('hidden');
   document.getElementById('scanning-overlay')?.classList.add('hidden');
 
   const statusPill = document.getElementById('tracking-pill');
   const statusText = document.getElementById('status-text');
+  const toggleBtn = document.getElementById('btn-toggle-board-mode');
   statusPill?.classList.add('found');
-  if (statusText) statusText.textContent = 'โหมดจำลอง 3D Preview';
-
-  const sceneEl = document.getElementById('ar-scene');
-  const targetEl = document.getElementById('ar-target');
-  if (sceneEl) {
-    sceneEl.style.background = 'radial-gradient(circle at 50% 35%, #1e293b 0%, #070d1a 100%)';
+  if (statusText) statusText.textContent = 'โหมดบอร์ดจริง 3D';
+  if (toggleBtn) {
+    toggleBtn.classList.add('active');
+    toggleBtn.textContent = '📷 กลับไปใช้กล้อง AR';
   }
+
+  const targetEl = document.getElementById('ar-target');
+  const boardPlane = document.getElementById('board-backdrop-plane');
+  if (boardPlane) boardPlane.setAttribute('visible', 'true');
+
   if (targetEl) {
     targetEl.removeAttribute('mindar-image-target');
-    targetEl.setAttribute('position', '0 0.02 -1.18');
+    fitBoardToViewport();
     targetEl.setAttribute('scale', '1 1 1');
     targetEl.object3D.visible = true;
   }
 
   sfx.playFound();
-  showToast('เปิดโหมดจำลอง 3D แล้ว — แตะที่โซนต่างๆ ได้เลย!');
+  showToast('เปิดบอร์ดจริงแล้ว! แตะที่โซนต่างๆ หรือรูปลูกโลกมุมขวาบนได้เลย');
+}
+
+function setupBoardParallaxTilt() {
+  const targetEl = document.getElementById('ar-target');
+  if (!targetEl) return;
+  let dragging = false;
+  let startX = 0, startY = 0;
+
+  const updateTilt = (dx, dy) => {
+    if (!appState.demoMode || appState.activeModal) return;
+    const rotY = Math.max(-14, Math.min(14, dx * 0.04));
+    const rotX = Math.max(-10, Math.min(10, dy * 0.04));
+    targetEl.setAttribute('rotation', `${rotX} ${rotY} 0`);
+  };
+
+  window.addEventListener('pointerdown', (e) => {
+    if (!appState.demoMode || appState.activeModal) return;
+    dragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    updateTilt(e.clientX - startX, e.clientY - startY);
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (!dragging) return;
+    dragging = false;
+    if (appState.demoMode) targetEl.setAttribute('rotation', '0 0 0');
+  });
 }
 
 /* ============================================================================
-   11. การเชื่อมต่ออีเวนต์ทั้งหมดเมื่อหน้าเว็บโหลดเสร็จ (DOMContentLoaded)
+   11. เชื่อมต่ออีเวนต์ทั้งหมดเมื่อหน้าเว็บพร้อม
    ============================================================================ */
 document.addEventListener('DOMContentLoaded', () => {
-  // สร้าง Texture ความละเอียดสูงให้วัตถุ 3D ในฉาก
   createHeaderBannerTexture(document.getElementById('header-banner-plane'));
   createZoneButtonTexture(
     document.getElementById('btn-health-plane'),
@@ -1525,11 +1682,12 @@ document.addEventListener('DOMContentLoaded', () => {
   createQuizBadgeTexture(document.getElementById('btn-quiz-plane'));
   createEcoGlobeTexture(document.getElementById('eco-globe-sphere'));
 
-  // เตรียมเนื้อหาเริ่มต้นใน Modal
   renderHealthTab('food');
   updateEcoImpact();
+  renderDidYouKnowFacts('all');
+  setupBoardParallaxTilt();
+  window.addEventListener('resize', fitBoardToViewport);
 
-  // อีเวนต์จาก A-Frame และ MindAR
   const sceneEl = document.getElementById('ar-scene');
   const targetEl = document.getElementById('ar-target');
   const loadingOverlay = document.getElementById('loading-overlay');
@@ -1540,30 +1698,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (sceneEl) {
     sceneEl.addEventListener('arReady', () => {
+      if (appState.demoMode) return;
       loadingOverlay?.classList.add('hidden');
       scanningOverlay?.classList.remove('hidden');
-      showToast('กล้องพร้อมแล้ว ส่องไปที่บอร์ด HSE ได้เลย');
+      showToast('กล้องพร้อมแล้ว! ส่องไปที่บอร์ด HSE ได้เลย');
     });
 
     sceneEl.addEventListener('arError', (ev) => {
       console.warn('MindAR Error:', ev);
+      if (appState.demoMode) return;
       loadingOverlay?.classList.add('hidden');
       scanningOverlay?.classList.add('hidden');
       errorOverlay?.classList.remove('hidden');
     });
   }
 
-  // Fallback ป้องกันหน้าโหลดค้างเกิน 12 วินาที
+  // Fallback หากกล้องใช้เวลาโหลดนาน
   setTimeout(() => {
-    if (loadingOverlay && !loadingOverlay.classList.contains('hidden')) {
+    if (!appState.demoMode && loadingOverlay && !loadingOverlay.classList.contains('hidden')) {
       loadingOverlay.classList.add('hidden');
       scanningOverlay?.classList.remove('hidden');
     }
-  }, 12000);
+  }, 9000);
 
   if (targetEl) {
     targetEl.addEventListener('targetFound', () => {
+      if (appState.demoMode) return;
       appState.targetFound = true;
+      document.getElementById('board-backdrop-plane')?.setAttribute('visible', 'false');
       scanningOverlay?.classList.add('hidden');
       statusPill?.classList.add('found');
       if (statusText) statusText.textContent = 'เชื่อมต่อบอร์ด HSE แล้ว ✓';
@@ -1579,35 +1741,44 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ตรวจจับการแตะวัตถุ 3D ผ่าน Raycaster (.clickable)
+  // แตะวัตถุ 3D ผ่าน Raycaster
   const handleZoneOpen = (zone) => {
     const now = Date.now();
-    if (now - appState.lastTapTime < 320) return;
-    if (appState.activeModal) return;
+    if (now - appState.lastTapTime < 320 || appState.activeModal) return;
     appState.lastTapTime = now;
 
     if (zone === 'health') openModal('modal-health', 'health');
     else if (zone === 'safety') openModal('modal-safety', 'safety');
     else if (zone === 'environment') openModal('modal-environment', 'environment');
-    else if (zone === 'quiz') startQuiz();
+    else if (zone === 'quiz') openDidYouKnowModal('facts');
   };
 
   document.querySelectorAll('.clickable[data-zone]').forEach((el) => {
-    el.addEventListener('click', () => {
-      handleZoneOpen(el.getAttribute('data-zone'));
-    });
+    el.addEventListener('click', () => handleZoneOpen(el.getAttribute('data-zone')));
   });
 
-  // แตะเหรียญตรา H - S - E - ? ด้านบน เพื่อเปิดโซนได้เช่นกัน
+  // แตะเหรียญตรา H - S - E - รู้หรือไม่ ด้านบน
   document.querySelectorAll('.hse-badge[data-open]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const z = btn.dataset.open;
-      if (z === 'quiz') startQuiz();
+      if (z === 'quiz') openDidYouKnowModal('facts');
       else openModal(`modal-${z}`, z);
     });
   });
 
-  // ปิด Modal เมื่อกดปุ่ม X หรือ Backdrop
+  // ปุ่มสลับโหมดระหว่าง กล้อง AR กับ รูปบอร์ดจริง
+  document.getElementById('btn-toggle-board-mode')?.addEventListener('click', () => {
+    if (appState.demoMode) {
+      window.location.reload();
+    } else {
+      enableBoardPreviewMode();
+    }
+  });
+  document.getElementById('btn-loading-preview')?.addEventListener('click', enableBoardPreviewMode);
+  document.getElementById('btn-demo-mode')?.addEventListener('click', enableBoardPreviewMode);
+  document.getElementById('btn-retry-ar')?.addEventListener('click', () => window.location.reload());
+
+  // ปิด Modal
   document.querySelectorAll('[data-close-modal]').forEach((btn) => {
     btn.addEventListener('click', () => {
       sfx.playTap();
@@ -1616,7 +1787,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('modal-backdrop')?.addEventListener('click', closeAllModals);
 
-  // แท็บในโซน Health
+  // Health Tabs
   document.querySelectorAll('[data-health-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       sfx.playTap();
@@ -1624,7 +1795,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // เช็กลิสต์ PPE ในโซน Safety
+  // PPE Checklist
   document.querySelectorAll('.ppe-checkbox').forEach((box) => {
     box.closest('.ppe-item')?.classList.toggle('is-checked', box.checked);
     box.addEventListener('change', () => {
@@ -1634,7 +1805,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // สวิตช์คำนวณรักษ์โลกในโซน Environment
+  // Environment Calculator
   document.querySelectorAll('.eco-habit').forEach((toggle) => {
     toggle.closest('.eco-toggle-card')?.classList.toggle('is-checked', toggle.checked);
     toggle.addEventListener('change', () => {
@@ -1644,7 +1815,28 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // ปุ่มเปิด/ปิดเสียง FX
+  // DID YOU KNOW? Tabs & Category Filters
+  document.querySelectorAll('[data-dyk-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sfx.playTap();
+      switchDidYouKnowMode(btn.dataset.dykMode);
+    });
+  });
+  document.querySelectorAll('[data-dyk-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sfx.playTap();
+      renderDidYouKnowFacts(btn.dataset.dykCat);
+    });
+  });
+  document.getElementById('btn-goto-quiz-tab')?.addEventListener('click', () => {
+    sfx.playTap();
+    switchDidYouKnowMode('quiz');
+  });
+  document.getElementById('btn-speak-dyk')?.addEventListener('click', () => {
+    speakThai(VOICE_SCRIPTS.didyouknow);
+  });
+
+  // Sound FX & Voice Narration
   const sfxBtn = document.getElementById('btn-toggle-sfx');
   sfxBtn?.addEventListener('click', () => {
     sfx.enabled = !sfx.enabled;
@@ -1654,7 +1846,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (sfx.enabled) sfx.playTap();
   });
 
-  // ปุ่มเสียงพากย์สรุปภาษาไทย (Web Speech API)
   document.getElementById('btn-voice-narration')?.addEventListener('click', () => {
     if (voiceState.speaking) {
       stopSpeaking();
@@ -1664,12 +1855,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (appState.activeModal === 'modal-health') script = VOICE_SCRIPTS.health;
     else if (appState.activeModal === 'modal-safety') script = VOICE_SCRIPTS.safety;
     else if (appState.activeModal === 'modal-environment') script = VOICE_SCRIPTS.environment;
-    else if (appState.activeModal === 'modal-quiz') script = VOICE_SCRIPTS.quiz;
+    else if (appState.activeModal === 'modal-quiz') script = VOICE_SCRIPTS.didyouknow;
     else if (appState.activeModal === 'modal-certificate') script = VOICE_SCRIPTS.certificate;
     speakThai(script);
   });
 
-  // ปุ่มฟังเสียงเฉพาะโซนภายใน Modal
   document.querySelectorAll('[data-speak-zone]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const z = btn.dataset.speakZone;
@@ -1677,10 +1867,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // ปุ่มถ่ายภาพหน้าจอ AR (Snapshot)
+  // Snapshot & Share
   document.getElementById('btn-snapshot')?.addEventListener('click', captureARSnapshot);
-
-  // ปุ่มแชร์ภาพ Snapshot (Web Share API สำหรับมือถือ)
   document.getElementById('btn-share-snapshot')?.addEventListener('click', async () => {
     if (navigator.share && latestSnapshotBlob) {
       try {
@@ -1698,7 +1886,7 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('กรุณากดปุ่ม "บันทึกรูปภาพ" เพื่อเก็บไว้แชร์ได้เลย 📸');
   });
 
-  // ปุ่มเกียรติบัตร & การแก้ชื่อบนเกียรติบัตร
+  // Certificate
   document.getElementById('btn-open-cert-mini')?.addEventListener('click', openCertificateModal);
   document.getElementById('cert-name-input')?.addEventListener('input', (e) => {
     const val = e.target.value.trim();
@@ -1710,10 +1898,4 @@ document.addEventListener('DOMContentLoaded', () => {
     launchConfetti();
     sfx.playFanfare();
   });
-
-  // ปุ่มลองเปิดกล้องใหม่ & โหมดจำลอง
-  document.getElementById('btn-retry-ar')?.addEventListener('click', () => {
-    window.location.reload();
-  });
-  document.getElementById('btn-demo-mode')?.addEventListener('click', enableDemoPreviewMode);
 });

@@ -1,24 +1,19 @@
 /* ============================================================================
    HSE Smart Board — Interactive WebAR Stylesheet
-   ออกแบบรองรับ iOS Safari / Android Chrome (Safe Area + Glassmorphism + Touch UI)
+   รองรับ iOS Safari / Android Chrome + พื้นหลังกล้องจริงโปร่งใส + โหมดบอร์ดจำลอง
    ============================================================================ */
 
 :root {
-  --bg-dark: #070d1a;
-  --glass-bg: rgba(15, 23, 42, 0.72);
-  --glass-bg-strong: rgba(15, 23, 42, 0.9);
-  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-bg: rgba(15, 23, 42, 0.74);
+  --glass-bg-strong: rgba(15, 23, 42, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.18);
   --text-main: #f8fafc;
   --text-muted: #cbd5e1;
 
   --health-color: #fb7185;
-  --health-glow: rgba(244, 63, 94, 0.45);
   --safety-color: #fbbf24;
-  --safety-glow: rgba(245, 158, 11, 0.45);
   --env-color: #34d399;
-  --env-glow: rgba(16, 185, 129, 0.45);
   --quiz-color: #38bdf8;
-  --quiz-glow: rgba(56, 189, 248, 0.45);
 
   --font-display: 'Prompt', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
   --font-body: 'Noto Sans Thai', 'Prompt', system-ui, -apple-system, sans-serif;
@@ -34,6 +29,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* สำคัญมากสำหรับ MindAR: ห้ามตั้ง background ทึบสีดำบน html/body เพราะจะบังแท็ก <video> ของกล้อง */
 html,
 body {
   margin: 0;
@@ -41,20 +37,41 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: #000;
+  background: transparent !important;
   color: var(--text-main);
   font-family: var(--font-body);
   user-select: none;
   -webkit-user-select: none;
 }
 
-/* บังคับให้ A-Frame Canvas และ MindAR Video เต็มหน้าจอมือถืออย่างถูกต้อง */
+/* พื้นหลังโหมดจำลองบอร์ดจริง (โทนฟ้า-เขียวสดใสเข้ากับบอร์ด) */
+body.board-preview-active {
+  background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 52%, #dcfce7 100%) !important;
+}
+
+/* วิดีโอกล้อง MindAR อยู่ชั้นล่างสุดแบบโปร่งใสไม่โดนบัง */
+body > video {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  z-index: 0 !important;
+}
+
+body.board-preview-active > video {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* A-Frame Canvas อยู่เหนือวิดีโอกล้อง */
 a-scene {
   position: fixed !important;
   inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
   z-index: 1 !important;
+  background: transparent !important;
 }
 
 .hidden {
@@ -72,7 +89,7 @@ a-scene {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: radial-gradient(circle at 50% 30%, rgba(30, 58, 138, 0.55), rgba(7, 13, 26, 0.94));
+  background: radial-gradient(circle at 50% 30%, rgba(14, 165, 233, 0.35), rgba(15, 23, 42, 0.88));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
@@ -80,11 +97,11 @@ a-scene {
 .glass-card {
   width: 100%;
   max-width: 380px;
-  padding: 32px 24px;
+  padding: 30px 22px;
   border-radius: 28px;
   background: var(--glass-bg-strong);
   border: 1px solid var(--glass-border);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
   text-align: center;
 }
 
@@ -92,21 +109,26 @@ a-scene {
 .error-card h2 {
   font-family: var(--font-display);
   margin: 14px 0 8px;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 700;
 }
 
 .loading-card p,
 .error-card p {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   line-height: 1.55;
   color: var(--text-muted);
 }
 
+.loading-skip-btn {
+  margin-top: 18px;
+  width: 100%;
+}
+
 .brand-chip {
   display: inline-block;
-  margin-top: 16px;
+  margin-top: 14px;
   padding: 5px 14px;
   border-radius: 999px;
   font-family: var(--font-display);
@@ -119,8 +141,8 @@ a-scene {
 }
 
 .spinner-ring {
-  width: 56px;
-  height: 56px;
+  width: 54px;
+  height: 54px;
   margin: 0 auto;
   border-radius: 50%;
   border: 4px solid rgba(255, 255, 255, 0.14);
@@ -137,7 +159,7 @@ a-scene {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 22px;
+  margin-top: 20px;
 }
 
 /* ============================================================================
@@ -147,21 +169,21 @@ a-scene {
   position: fixed;
   inset: 0;
   z-index: 20;
-  pointer-events: none; /* ปล่อยให้ทัชทะลุไปโดนวัตถุ 3D ได้ */
+  pointer-events: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 130px 24px 110px;
+  padding: 136px 24px 115px;
 }
 
 .scan-frame {
   position: relative;
-  width: min(84vw, 440px);
-  aspect-ratio: 16 / 10;
+  width: min(86vw, 460px);
+  aspect-ratio: 1024 / 716;
   border-radius: 22px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, rgba(15, 23, 42, 0.2) 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, rgba(15, 23, 42, 0.18) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
   overflow: hidden;
 }
 
@@ -190,11 +212,11 @@ a-scene {
 }
 
 .scan-instruction {
-  margin-top: 20px;
+  margin-top: 18px;
   display: flex;
   align-items: center;
   gap: 12px;
-  max-width: 360px;
+  max-width: 390px;
   padding: 12px 18px;
   border-radius: 18px;
   background: var(--glass-bg);
@@ -207,13 +229,13 @@ a-scene {
 .scan-instruction strong {
   display: block;
   font-family: var(--font-display);
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   color: #fff;
 }
 
 .scan-instruction span {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
   margin-top: 2px;
 }
@@ -247,34 +269,59 @@ a-scene {
 
 .hud-brand-row {
   width: 100%;
-  max-width: 520px;
+  max-width: 560px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hud-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .status-pill,
+.mode-toggle-btn,
 .cert-mini-btn {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
+  gap: 7px;
+  padding: 7px 13px;
   border-radius: 999px;
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   color: var(--text-main);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
 }
 
+.mode-toggle-btn {
+  cursor: pointer;
+  font-family: var(--font-display);
+  background: rgba(14, 165, 233, 0.85);
+  border-color: rgba(125, 211, 252, 0.6);
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.mode-toggle-btn:active {
+  transform: scale(0.95);
+}
+
+.mode-toggle-btn.active {
+  background: rgba(16, 185, 129, 0.88);
+  border-color: rgba(167, 243, 208, 0.65);
+}
+
 .cert-mini-btn {
   cursor: pointer;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.9), rgba(234, 88, 12, 0.9));
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.94), rgba(234, 88, 12, 0.94));
   border-color: rgba(254, 240, 138, 0.6);
   color: #fff;
   font-family: var(--font-display);
@@ -297,7 +344,7 @@ a-scene {
 .mission-bar {
   pointer-events: auto;
   width: 100%;
-  max-width: 520px;
+  max-width: 560px;
   padding: 10px 14px;
   border-radius: 20px;
   background: var(--glass-bg);
@@ -330,7 +377,7 @@ a-scene {
   width: 100%;
   height: 6px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   overflow: hidden;
   margin-bottom: 10px;
 }
@@ -380,11 +427,10 @@ a-scene {
 }
 
 .badge-label {
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 600;
 }
 
-/* สถานะปลดล็อกเหรียญตราแต่ละโซน */
 #badge-health.completed {
   background: rgba(244, 63, 94, 0.22);
   border-color: var(--health-color);
@@ -468,7 +514,7 @@ a-scene {
 
 .dock-btn.is-speaking {
   border-color: #38bdf8;
-  background: rgba(14, 116, 144, 0.72);
+  background: rgba(14, 116, 144, 0.8);
   animation: pulseRing 1.4s infinite;
 }
 
@@ -497,8 +543,8 @@ a-scene {
 }
 
 .shutter-inner {
-  width: 66px;
-  height: 66px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   padding: 4px;
   background: linear-gradient(135deg, #fbbf24, #34d399, #38bdf8);
@@ -519,14 +565,16 @@ a-scene {
   background: #0f172a;
   display: grid;
   place-items: center;
-  font-size: 1.55rem;
+  font-size: 1.5rem;
 }
 
 .shutter-caption {
   font-family: var(--font-display);
   font-size: 0.72rem;
   font-weight: 600;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
 }
 
 /* ============================================================================
@@ -536,7 +584,7 @@ a-scene {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(2, 6, 23, 0.65);
+  background: rgba(2, 6, 23, 0.62);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
@@ -548,7 +596,7 @@ a-scene {
   transform: translateX(-50%);
   z-index: 70;
   width: 100%;
-  max-width: 520px;
+  max-width: 540px;
   max-height: 86vh;
   overflow-y: auto;
   border-top-left-radius: 28px;
@@ -556,7 +604,7 @@ a-scene {
   background: #0f172a;
   border: 1px solid var(--glass-border);
   border-bottom: none;
-  box-shadow: 0 -16px 50px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 -16px 50px rgba(0, 0, 0, 0.6);
   padding-bottom: calc(var(--safe-bottom) + 16px);
   animation: sheetSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -593,7 +641,7 @@ a-scene {
   font-family: var(--font-display);
   font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   margin-bottom: 4px;
 }
 
@@ -607,7 +655,7 @@ a-scene {
 .modal-header h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.2rem;
+  font-size: 1.18rem;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -630,7 +678,6 @@ a-scene {
   padding: 16px 20px 8px;
 }
 
-/* Common Buttons */
 .btn-primary,
 .btn-secondary,
 .btn-voice-mini {
@@ -639,14 +686,14 @@ a-scene {
   border-radius: 14px;
   padding: 12px 18px;
   font-family: var(--font-display);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: transform 0.15s ease, opacity 0.2s ease;
+  transition: transform 0.15s ease;
 }
 
 .btn-primary:active,
@@ -677,14 +724,14 @@ a-scene {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 16px;
 }
 
 .modal-footer-actions > * {
   flex: 1 1 160px;
 }
 
-/* Health Zone Tabs & Cards */
+/* Health Zone */
 .tab-pills {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -702,7 +749,6 @@ a-scene {
   font-family: var(--font-display);
   font-size: 0.82rem;
   font-weight: 600;
-  transition: all 0.2s ease;
 }
 
 .tab-pill.active {
@@ -721,7 +767,7 @@ a-scene {
 .info-card-box h4 {
   margin: 0 0 8px;
   font-family: var(--font-display);
-  font-size: 1.02rem;
+  font-size: 1rem;
   color: #fda4af;
 }
 
@@ -731,7 +777,7 @@ a-scene {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   line-height: 1.5;
   color: #e2e8f0;
 }
@@ -742,7 +788,7 @@ a-scene {
   border-radius: 12px;
   background: rgba(251, 113, 133, 0.14);
   border-left: 3px solid var(--health-color);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   color: #ffe4e6;
 }
 
@@ -792,7 +838,6 @@ a-scene {
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .ppe-item input {
@@ -829,7 +874,6 @@ a-scene {
   place-items: center;
   font-weight: 800;
   color: transparent;
-  transition: all 0.2s ease;
 }
 
 .ppe-item:has(input:checked),
@@ -857,10 +901,10 @@ a-scene {
   text-align: center;
 }
 
-/* Environment Zone Calculator */
+/* Environment Calculator */
 .env-subtitle {
   margin: 0 0 12px;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   color: var(--text-muted);
 }
 
@@ -972,7 +1016,117 @@ a-scene {
   margin-top: 2px;
 }
 
-/* Quiz Challenge */
+/* DID YOU KNOW? เกร็ดความรู้ & Quiz */
+.dyk-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.dyk-mode-btn {
+  cursor: pointer;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.dyk-mode-btn.active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.35), rgba(37, 99, 235, 0.35));
+  border-color: #38bdf8;
+  color: #fff;
+}
+
+.dyk-cat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.dyk-cat-pill {
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.dyk-cat-pill.active {
+  background: rgba(251, 191, 36, 0.22);
+  border-color: #fbbf24;
+  color: #fde68a;
+}
+
+.dyk-facts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 40vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.dyk-fact-card {
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 4px solid #38bdf8;
+}
+
+.dyk-fact-card.cat-health { border-left-color: var(--health-color); }
+.dyk-fact-card.cat-safety { border-left-color: var(--safety-color); }
+.dyk-fact-card.cat-environment { border-left-color: var(--env-color); }
+
+.dyk-fact-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.dyk-fact-badge {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+}
+
+.dyk-fact-stat {
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #fde047;
+}
+
+.dyk-fact-card h4 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  color: #ffffff;
+}
+
+.dyk-fact-card p {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
 .quiz-progress {
   font-family: var(--font-display);
   font-size: 0.8rem;
@@ -983,7 +1137,7 @@ a-scene {
 
 .quiz-question {
   font-family: var(--font-display);
-  font-size: 1.04rem;
+  font-size: 1.02rem;
   font-weight: 600;
   line-height: 1.45;
   margin: 0 0 14px;
@@ -1005,8 +1159,7 @@ a-scene {
   background: rgba(255, 255, 255, 0.06);
   color: #f8fafc;
   font-family: var(--font-body);
-  font-size: 0.9rem;
-  transition: all 0.2s ease;
+  font-size: 0.89rem;
 }
 
 .quiz-option.correct {
@@ -1025,7 +1178,7 @@ a-scene {
   border-radius: 14px;
   background: rgba(56, 189, 248, 0.14);
   border-left: 3px solid var(--quiz-color);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   line-height: 1.5;
 }
 
@@ -1035,14 +1188,14 @@ a-scene {
 }
 
 .quiz-score-circle {
-  width: 92px;
-  height: 92px;
+  width: 90px;
+  height: 90px;
   margin: 0 auto 12px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: 1.5rem;
   font-weight: 800;
   background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(16, 185, 129, 0.25));
   border: 3px solid #34d399;
@@ -1201,7 +1354,7 @@ a-scene {
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #fff;
   font-family: var(--font-display);
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   font-weight: 500;
   opacity: 0;
   pointer-events: none;
@@ -1217,9 +1370,6 @@ a-scene {
   transform: translate(-50%, 0);
 }
 
-/* ============================================================================
-   7. Keyframes
-   ============================================================================ */
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
