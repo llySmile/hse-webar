@@ -6,12 +6,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0ea5e9" />
-  <title>HSE Smart Board — Interactive WebAR</title>
+  <title>HSE Smart Board — WebAR</title>
 
-  <!-- ฟอนต์ภาษาไทย (Google Fonts) -->
+  <!-- ฟอนต์ภาษาไทย -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./style.css" />
 
@@ -19,46 +19,41 @@
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
-  <!-- โหลดสคริปต์หลักก่อนสร้าง <a-scene> -->
+  <!-- สคริปต์หลัก -->
   <script src="./app.js"></script>
 </head>
 <body>
   <!-- =========================================================================
-       1. ฉาก WebAR (A-Frame + MindAR Image Tracking)
-       - alpha: true เพื่อให้พื้นหลังโปร่งใส มองเห็นวิดีโอกล้องจริงด้านหลัง
-       - preserveDrawingBuffer: true สำหรับถ่ายภาพหน้าจอ AR (Snapshot)
+       1. ฉาก WebAR (แสดงเฉพาะ 3 หัวข้อหลักที่สวยงามชัดเจน + ลูกโลก 3D หมุนได้)
        ========================================================================= -->
   <a-scene
     id="ar-scene"
     mindar-image="imageTargetSrc: ./targets.mind; autoStart: true; uiLoading: no; uiScanning: no; uiError: no; filterMinCF: 0.0001; filterBeta: 0.001; warmupTolerance: 5; missTolerance: 5;"
     color-space="sRGB"
-    renderer="colorManagement: true, physicallyCorrectLights: true, preserveDrawingBuffer: true, alpha: true, antialias: true"
+    renderer="colorManagement: true, physicallyCorrectLights: true, alpha: true, antialias: true"
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
     cursor="rayOrigin: mouse; fuse: false"
     raycaster="objects: .clickable; far: 10000"
   >
-    <!-- Assets ของโปรเจกต์ (รวมรูปบอร์ดจริงสำหรับโหมดบอร์ดจำลอง) -->
     <a-assets id="ar-assets">
       <img id="board-img-asset" src="./assets/board.jpg" crossorigin="anonymous" />
     </a-assets>
 
     <a-camera id="ar-camera" position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <!-- แสงสว่างในฉาก 3D -->
-    <a-light type="ambient" intensity="1.05" color="#ffffff"></a-light>
-    <a-light type="directional" position="0.5 1.3 1.6" intensity="0.85" color="#fffbeb"></a-light>
+    <!-- แสงสว่างนุ่มนวลสำหรับโมเดล 3D และลูกโลก -->
+    <a-light type="ambient" intensity="0.95" color="#ffffff"></a-light>
+    <a-light type="directional" position="0.8 1.2 1.6" intensity="0.95" color="#fffbeb"></a-light>
+    <a-light type="point" position="-0.6 0.4 0.9" intensity="0.45" color="#bae6fd"></a-light>
 
     <!-- =======================================================================
          เป้าหมายการสแกนบอร์ด (targets.mind -> targetIndex: 0)
-         สัดส่วนรูปบอร์ดจริง = 1024 x 716 (width = 1.0, height = 0.6992)
-         - แกน x: ซ้ายสุด -0.50 <---> ขวาสุด +0.50
-         - แกน y: ล่างสุด -0.35 <---> บนสุด +0.35
-         - แกน z: พุ่งลอยออกมาด้านหน้าบอร์ด (+)
+         สัดส่วนบอร์ดจริง 1024 x 716 (กว้าง 1.0, สูง 0.6992)
          ======================================================================= -->
     <a-entity id="ar-target" mindar-image-target="targetIndex: 0">
 
-      <!-- [พื้นหลังรูปบอร์ดจริง] ซ่อนอัตโนมัติในโหมดกล้องจริง และแสดงในโหมดบอร์ดจำลอง -->
+      <!-- พื้นหลังรูปบอร์ดจริง (ซ่อนในโหมดกล้องจริง และแสดงในโหมดบอร์ดจำลอง) -->
       <a-plane
         id="board-backdrop-plane"
         width="1"
@@ -68,230 +63,97 @@
         material="shader: flat; src: #board-img-asset"
       ></a-plane>
 
-      <!-- [A] ป้าย 3D Header "HSE Smart Board" ลอยมีมิติเหนือบอร์ด (ไม่บังคำว่า HSE บนบอร์ด) -->
+      <!-- ป้ายหัวข้อใหญ่ด้านบนลอยมีมิติเหนือบอร์ด -->
       <a-entity
-        id="ar-header-group"
+        id="ar-main-header"
         position="0 0.42 0.06"
-        animation="property: position; from: 0 0.41 0.06; to: 0 0.435 0.07; dir: alternate; loop: true; dur: 2200; easing: easeInOutSine"
+        animation="property: position; from: 0 0.412 0.06; to: 0 0.434 0.068; dir: alternate; loop: true; dur: 2400; easing: easeInOutSine"
       >
-        <a-box width="0.66" height="0.115" depth="0.016" position="0 0 -0.01" color="#0f172a" material="metalness: 0.3; roughness: 0.45; opacity: 0.94; transparent: true"></a-box>
-        <a-box width="0.62" height="0.007" depth="0.02" position="0 0.06 -0.004" color="#fbbf24" material="emissive: #f59e0b; emissiveIntensity: 0.85"></a-box>
-        <a-plane id="header-banner-plane" width="0.65" height="0.11" position="0 0 0.002" material="transparent: true; shader: flat"></a-plane>
-      </a-entity>
-
-      <!-- [B] เอฟเฟกต์ใบไม้ฤดูใบไม้ร่วงสีส้ม-ทองร่วงเบาๆ จากต้นไม้ด้านบนบอร์ด -->
-      <a-entity
-        id="ambient-leaves"
-        position="-0.04 0.13 0.11"
-        autumn-leaves="count: 28; width: 1.05; height: 0.72; depth: 0.22"
-      ></a-entity>
-
-      <!-- แสงวิบวับ & ใบไม้ขยับเบาๆ รอบเม่นน้อย 2 ตัวบนบอร์ด -->
-      <a-entity position="-0.23 0.125 0.025" animation="property: scale; from: 0.9 0.9 1; to: 1.15 1.15 1; dir: alternate; loop: true; dur: 1100; easing: easeInOutSine">
-        <a-ring radius-inner="0.036" radius-outer="0.044" color="#fbbf24" material="emissive: #f59e0b; emissiveIntensity: 0.7; opacity: 0.55; transparent: true"></a-ring>
-      </a-entity>
-      <a-entity position="0.17 0.115 0.025" animation="property: scale; from: 1.15 1.15 1; to: 0.9 0.9 1; dir: alternate; loop: true; dur: 1150; easing: easeInOutSine">
-        <a-ring radius-inner="0.036" radius-outer="0.044" color="#fb923c" material="emissive: #ea580c; emissiveIntensity: 0.7; opacity: 0.55; transparent: true"></a-ring>
+        <a-plane id="main-header-plane" width="0.72" height="0.118" material="transparent: true; shader: flat"></a-plane>
       </a-entity>
 
       <!-- =====================================================================
-           [1] โซนซ้าย (HEALTH): หัวใจเต้น 3D + คลื่นหัวใจ ECG Pulse + ปุ่มสุขภาพดี
-           พิกัด x ≈ -0.32 ตรงกับคอลัมน์สีฟ้า Health บนบอร์ดจริง
+           หัวข้อที่ 1: HEALTH (โซนซ้าย x = -0.32)
            ===================================================================== -->
-      <a-entity id="zone-health" position="-0.32 -0.06 0.035">
-        <!-- หัวใจ 3D เต้นเป็นจังหวะตรงไอคอน Health ซ้ายบน -->
+      <a-entity id="topic-health" position="-0.32 -0.02 0.05">
         <a-entity
-          position="-0.095 0.095 0.02"
-          pulsing-heart
-          animation="property: position; from: -0.095 0.092 0.02; to: -0.095 0.104 0.035; dir: alternate; loop: true; dur: 750; easing: easeInOutSine"
+          animation="property: position; from: 0 0 0; to: 0 0.015 0.012; dir: alternate; loop: true; dur: 2100; easing: easeInOutSine"
         >
-          <a-plane width="0.085" height="0.085" material="transparent: true; shader: flat"></a-plane>
+          <a-plane id="card-health-plane" width="0.285" height="0.135" material="transparent: true; shader: flat"></a-plane>
         </a-entity>
 
-        <!-- จอคลื่นหัวใจ ECG Pulse ลอยนูนทางขวาของกล่อง Health (ไม่บังข้อความหลัก) -->
-        <a-entity
-          id="health-ecg-panel"
-          position="0.10 -0.015 0.02"
-          ecg-pulse
-          animation="property: position; from: 0.10 -0.018 0.02; to: 0.10 -0.008 0.034; dir: alternate; loop: true; dur: 950; easing: easeInOutSine"
-        >
-          <a-plane id="ecg-screen-plane" width="0.145" height="0.092" material="transparent: true; shader: flat"></a-plane>
-        </a-entity>
-
-        <!-- วงแหวนแสงนำสายตาใต้ 3 ไอคอน (อาหาร / ออกกำลังกาย / สุขภาพจิต) -->
-        <a-ring radius-inner="0.032" radius-outer="0.038" position="-0.092 -0.128 0.008" color="#fb7185" material="emissive: #f43f5e; emissiveIntensity: 0.85; opacity: 0.75; transparent: true" animation="property: scale; from: 0.94 0.94 1; to: 1.08 1.08 1; dir: alternate; loop: true; dur: 1100"></a-ring>
-        <a-ring radius-inner="0.032" radius-outer="0.038" position="0.005 -0.128 0.008" color="#38bdf8" material="emissive: #0284c7; emissiveIntensity: 0.85; opacity: 0.75; transparent: true" animation="property: scale; from: 1.08 1.08 1; to: 0.94 0.94 1; dir: alternate; loop: true; dur: 1100"></a-ring>
-        <a-ring radius-inner="0.032" radius-outer="0.038" position="0.102 -0.128 0.008" color="#fbbf24" material="emissive: #f59e0b; emissiveIntensity: 0.85; opacity: 0.75; transparent: true" animation="property: scale; from: 0.94 0.94 1; to: 1.08 1.08 1; dir: alternate; loop: true; dur: 1100"></a-ring>
-
-        <!-- ปุ่มลอยนำสายตา (Health CTA) -->
-        <a-entity
-          position="0 -0.195 0.035"
-          animation="property: scale; from: 1 1 1; to: 1.06 1.06 1; dir: alternate; loop: true; dur: 1200; easing: easeInOutSine"
-        >
-          <a-plane id="btn-health-plane" width="0.23" height="0.058" material="transparent: true; shader: flat"></a-plane>
-        </a-entity>
-
-        <!-- พื้นที่รับการแตะ (Hitbox) สำหรับโซนซ้าย -->
+        <!-- พื้นที่รับการแตะ -->
         <a-plane
           class="clickable"
-          data-zone="health"
-          width="0.30"
-          height="0.34"
-          position="0 -0.04 0.06"
+          data-topic="health"
+          width="0.295"
+          height="0.22"
+          position="0 0 0.03"
           material="opacity: 0; transparent: true; depthWrite: false"
         ></a-plane>
       </a-entity>
 
       <!-- =====================================================================
-           [2] โซนกลาง (SAFETY): มาสคอตพนักงาน 2.5D โบกมือ + เช็กลิสต์ PPE
-           พิกัด x ≈ 0 ตรงกับคอลัมน์สีเหลือง Safety บนบอร์ดจริง
+           หัวข้อที่ 2: SAFETY (โซนกลาง x = 0)
            ===================================================================== -->
-      <a-entity id="zone-safety" position="0 -0.06 0.04">
-        <!-- มาสคอตพนักงานหญิงสวมหมวกนิรภัย (2.5D Sprite Animation ขยับขึ้นลง + โบกมือ)
-             วางที่ฝั่งขวาของโซน Safety (x = +0.105) ตรงตำแหน่งมาสคอตบนบอร์ดจริง -->
+      <a-entity id="topic-safety" position="0 -0.02 0.05">
         <a-entity
-          id="safety-mascot-holder"
-          position="0.105 -0.055 0.032"
-          safety-mascot
-          animation="property: position; from: 0.105 -0.062 0.032; to: 0.105 -0.042 0.046; dir: alternate; loop: true; dur: 1050; easing: easeInOutSine"
+          animation="property: position; from: 0 0.015 0.012; to: 0 0 0; dir: alternate; loop: true; dur: 2100; easing: easeInOutSine"
         >
-          <a-plane id="mascot-sprite-plane" width="0.175" height="0.195" material="transparent: true; alphaTest: 0.05; shader: flat; side: double"></a-plane>
+          <a-plane id="card-safety-plane" width="0.285" height="0.135" material="transparent: true; shader: flat"></a-plane>
         </a-entity>
 
-        <!-- ไอคอนอุปกรณ์ PPE ลอยขยับเบาๆ เหนือรูปถุงมือ แว่นตา เสื้อสะท้อนแสง -->
-        <a-entity
-          position="-0.055 -0.11 0.028"
-          ppe-floating-icons
-          animation="property: position; from: -0.055 -0.115 0.028; to: -0.055 -0.102 0.038; dir: alternate; loop: true; dur: 1300; easing: easeInOutSine"
-        >
-          <a-plane width="0.17" height="0.065" material="transparent: true; shader: flat"></a-plane>
-        </a-entity>
-
-        <!-- ปุ่มลอยนำสายตา (Safety PPE CTA) -->
-        <a-entity
-          position="-0.01 -0.195 0.038"
-          animation="property: scale; from: 1 1 1; to: 1.06 1.06 1; dir: alternate; loop: true; dur: 1200; easing: easeInOutSine"
-        >
-          <a-plane id="btn-safety-plane" width="0.24" height="0.058" material="transparent: true; shader: flat"></a-plane>
-        </a-entity>
-
-        <!-- พื้นที่รับการแตะ (Hitbox) สำหรับโซนกลาง -->
+        <!-- พื้นที่รับการแตะ -->
         <a-plane
           class="clickable"
-          data-zone="safety"
-          width="0.30"
-          height="0.34"
-          position="0 -0.04 0.065"
+          data-topic="safety"
+          width="0.295"
+          height="0.22"
+          position="0 0 0.03"
           material="opacity: 0; transparent: true; depthWrite: false"
         ></a-plane>
       </a-entity>
 
       <!-- =====================================================================
-           [3] โซนขวา (ENVIRONMENT): โมเดล 3D ลูกโลกสีเขียว + ต้นไม้หมุนช้าๆ
-           พิกัด x ≈ +0.32 ตรงกับคอลัมน์สีเขียว Environment บนบอร์ดจริง
+           หัวข้อที่ 3: ENVIRONMENT (โซนขวา x = +0.32) + ลูกโลก 3D หมุนได้
            ===================================================================== -->
-      <a-entity id="zone-environment" position="0.32 -0.06 0.035">
-        <!-- โมเดล 3D ลูกโลก + ต้นไม้หมุนช้าๆ วางฝั่งขวาเล็กน้อยเพื่อไม่บังข้อความภาษาไทย -->
+      <a-entity id="topic-environment" position="0.32 -0.02 0.05">
+        <!-- ป้ายหัวข้อ Environment -->
         <a-entity
-          id="eco-globe-group"
-          position="0.095 -0.01 0.045"
-          animation="property: rotation; from: 0 0 0; to: 0 360 0; loop: true; dur: 9000; easing: linear"
+          position="0 -0.04 0.01"
+          animation="property: position; from: 0 -0.04 0.01; to: 0 -0.026 0.02; dir: alternate; loop: true; dur: 2100; easing: easeInOutSine"
         >
-          <a-sphere id="eco-globe-sphere" radius="0.052" segments-width="26" segments-height="18" material="roughness: 0.4; metalness: 0.1"></a-sphere>
-          <a-sphere radius="0.058" material="color: #6ee7b7; opacity: 0.22; transparent: true; depthWrite: false"></a-sphere>
+          <a-plane id="card-env-plane" width="0.285" height="0.135" material="transparent: true; shader: flat"></a-plane>
+        </a-entity>
 
-          <!-- ต้นไม้ 3D บนยอดลูกโลก -->
-          <a-entity position="0 0.052 0">
-            <a-cylinder radius="0.007" height="0.028" position="0 0.012 0" color="#92400e"></a-cylinder>
-            <a-cone radius-bottom="0.03" radius-top="0.003" height="0.035" position="0 0.032 0" color="#10b981"></a-cone>
-            <a-cone radius-bottom="0.023" radius-top="0.002" height="0.029" position="0 0.05 0" color="#34d399"></a-cone>
-            <a-cone radius-bottom="0.015" radius-top="0.001" height="0.023" position="0 0.065 0" color="#6ee7b7"></a-cone>
+        <!-- โมเดลลูกโลก 3D หมุนได้ต่อเนื่อง (เอียงแกนโลก 18 องศาเหมือนโลกจริง) -->
+        <a-entity position="0 0.135 0.06" rotation="12 0 -18">
+          <a-entity
+            id="spinning-earth-group"
+            animation="property: rotation; from: 0 0 0; to: 0 360 0; loop: true; dur: 9000; easing: linear"
+          >
+            <!-- ผิวโลกความละเอียดสูง (ทวีป มหาสมุทร เมฆ ขั้วโลก) -->
+            <a-sphere id="earth-globe-sphere" radius="0.095" segments-width="36" segments-height="24" material="roughness: 0.42; metalness: 0.08"></a-sphere>
+            <!-- ชั้นบรรยากาศเรืองแสงนุ่มๆ -->
+            <a-sphere radius="0.103" segments-width="28" segments-height="20" material="color: #7dd3fc; opacity: 0.22; transparent: true; depthWrite: false"></a-sphere>
           </a-entity>
-
-          <a-torus radius="0.078" radius-tubular="0.002" rotation="72 20 0" color="#a7f3d0" material="emissive: #34d399; emissiveIntensity: 0.65; opacity: 0.75; transparent: true"></a-torus>
+          <!-- วงแหวนแสงสีเขียวมรกตโคจรรอบโลก -->
+          <a-torus
+            radius="0.125"
+            radius-tubular="0.0022"
+            rotation="75 15 0"
+            color="#34d399"
+            material="emissive: #10b981; emissiveIntensity: 0.75; opacity: 0.75; transparent: true"
+          ></a-torus>
         </a-entity>
 
-        <!-- วงแหวนแสงใต้ 3 ไอคอน (Reduce Reuse Recycle / Save Water / Save Energy) -->
-        <a-ring radius-inner="0.031" radius-outer="0.037" position="-0.095 -0.128 0.008" color="#34d399" material="emissive: #10b981; emissiveIntensity: 0.85; opacity: 0.75; transparent: true" animation="property: scale; from: 0.94 0.94 1; to: 1.08 1.08 1; dir: alternate; loop: true; dur: 1200"></a-ring>
-        <a-ring radius-inner="0.031" radius-outer="0.037" position="0.002 -0.128 0.008" color="#38bdf8" material="emissive: #0284c7; emissiveIntensity: 0.85; opacity: 0.75; transparent: true" animation="property: scale; from: 1.08 1.08 1; to: 0.94 0.94 1; dir: alternate; loop: true; dur: 1200"></a-ring>
-        <a-ring radius-inner="0.031" radius-outer="0.037" position="0.098 -0.128 0.008" color="#facc15" material="emissive: #eab308; emissiveIntensity: 0.85; opacity: 0.75; transparent: true" animation="property: scale; from: 0.94 0.94 1; to: 1.08 1.08 1; dir: alternate; loop: true; dur: 1200"></a-ring>
-
-        <!-- ปุ่มลอยนำสายตา (Environment CTA) -->
-        <a-entity
-          position="0 -0.195 0.035"
-          animation="property: scale; from: 1 1 1; to: 1.06 1.06 1; dir: alternate; loop: true; dur: 1200; easing: easeInOutSine"
-        >
-          <a-plane id="btn-env-plane" width="0.23" height="0.058" material="transparent: true; shader: flat"></a-plane>
-        </a-entity>
-
-        <!-- พื้นที่รับการแตะ (Hitbox) สำหรับโซนขวา -->
+        <!-- พื้นที่รับการแตะครอบคลุมทั้งหัวข้อ Environment และลูกโลก -->
         <a-plane
           class="clickable"
-          data-zone="environment"
-          width="0.30"
+          data-topic="environment"
+          width="0.295"
           height="0.34"
-          position="0 -0.04 0.06"
-          material="opacity: 0; transparent: true; depthWrite: false"
-        ></a-plane>
-      </a-entity>
-
-      <!-- =====================================================================
-           [4] แอนิเมชันแถบด้านล่างบอร์ด: รถรักษ์โลกขับเคลื่อน + ต้นกล้าเติบโต
-           ===================================================================== -->
-      <a-entity
-        id="bottom-eco-car"
-        position="-0.21 -0.305 0.025"
-        eco-car
-        animation="property: position; from: -0.24 -0.308 0.025; to: -0.18 -0.302 0.032; dir: alternate; loop: true; dur: 2200; easing: easeInOutSine"
-      >
-        <a-plane width="0.09" height="0.06" material="transparent: true; shader: flat"></a-plane>
-      </a-entity>
-
-      <!-- แสงออร่าต้นกล้าด้านขวาล่าง -->
-      <a-entity position="0.39 -0.295 0.02" animation="property: scale; from: 0.9 0.9 1; to: 1.15 1.15 1; dir: alternate; loop: true; dur: 1400; easing: easeInOutSine">
-        <a-ring radius-inner="0.038" radius-outer="0.046" color="#4ade80" material="emissive: #22c55e; emissiveIntensity: 0.85; opacity: 0.65; transparent: true"></a-ring>
-      </a-entity>
-
-      <!-- =====================================================================
-           [5] โซนพิเศษมุมขวาบน (รูปโลก DID YOU KNOW? รู้หรือไม่? เกร็ดความรู้ HSE)
-           วางตรงพิกัดรูปโลกบนบอร์ดจริง: x = +0.395, y = +0.185
-           แตะเพื่อเปิด "เกร็ดความรู้ HSE ครบ 3 หมวด + มินิเกม Quiz"
-           ===================================================================== -->
-      <a-entity
-        id="zone-quiz"
-        position="0.395 0.185 0.045"
-        animation="property: position; from: 0.395 0.175 0.045; to: 0.395 0.205 0.06; dir: alternate; loop: true; dur: 1000; easing: easeInOutSine"
-      >
-        <!-- วงแหวนแสงหมุนรอบรูปโลก DID YOU KNOW? -->
-        <a-ring
-          radius-inner="0.088"
-          radius-outer="0.098"
-          color="#fde047"
-          material="emissive: #facc15; emissiveIntensity: 0.95; opacity: 0.85; transparent: true; side: double"
-          animation="property: scale; from: 0.95 0.95 1; to: 1.07 1.07 1; dir: alternate; loop: true; dur: 950; easing: easeInOutQuad"
-        ></a-ring>
-
-        <!-- ดาว/จุดโคจรรอบลูกโลก DID YOU KNOW -->
-        <a-entity animation="property: rotation; from: 0 0 0; to: 0 0 360; loop: true; dur: 5500; easing: linear">
-          <a-sphere radius="0.008" position="0.096 0 0.01" color="#38bdf8" material="emissive: #38bdf8; emissiveIntensity: 1"></a-sphere>
-          <a-sphere radius="0.007" position="-0.096 0 0.01" color="#fde047" material="emissive: #fbbf24; emissiveIntensity: 1"></a-sphere>
-        </a-entity>
-
-        <!-- ป้ายลอยเด้งดึ๋งเชิญคลิก "แตะดูเกร็ดความรู้!" -->
-        <a-entity
-          position="0 -0.105 0.022"
-          animation="property: scale; from: 0.95 0.95 1; to: 1.07 1.07 1; dir: alternate; loop: true; dur: 900; easing: easeInOutSine"
-        >
-          <a-plane id="btn-quiz-plane" width="0.21" height="0.068" material="transparent: true; shader: flat"></a-plane>
-        </a-entity>
-
-        <!-- Hitbox ครอบคลุมรูปโลก DID YOU KNOW? ทั้งลูก + ป้ายด้านล่าง -->
-        <a-plane
-          class="clickable"
-          data-zone="quiz"
-          width="0.22"
-          height="0.24"
-          position="0 -0.02 0.04"
+          position="0 0.05 0.05"
           material="opacity: 0; transparent: true; depthWrite: false"
         ></a-plane>
       </a-entity>
@@ -300,20 +162,17 @@
   </a-scene>
 
   <!-- =========================================================================
-       2. UI OVERLAYS & HUD (ภาษาไทย)
+       2. UI OVERLAYS (เรียบง่าย สะอาดตา มีเฉพาะสลับโหมด + เพลงประกอบ)
        ========================================================================= -->
-
-  <div id="flash-overlay" aria-hidden="true"></div>
-  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
   <!-- หน้าจอโหลดเริ่มต้น -->
   <div id="loading-overlay" class="fullscreen-overlay active">
     <div class="glass-card loading-card">
       <div class="spinner-ring"></div>
-      <div class="brand-chip">HSE SMART BOARD • WebAR</div>
+      <div class="brand-chip">HSE • WebAR</div>
       <h2>กำลังเปิดกล้องและโหลด AR</h2>
-      <p>กรุณาอนุญาตการใช้กล้องบนเบราว์เซอร์<br />หรือเลือกดูบนรูปบอร์ดจริงได้ทันที</p>
-      <button id="btn-loading-preview" class="btn-secondary loading-skip-btn">🖼️ ดูตัวอย่างบนรูปบอร์ดจริงเลย</button>
+      <p>กรุณาอนุญาตการใช้กล้อง หรือเลือกดูบนรูปบอร์ดจริง</p>
+      <button id="btn-loading-preview" class="btn-secondary loading-skip-btn">🖼️ ดูบนรูปบอร์ดจริงเลย</button>
     </div>
   </div>
 
@@ -321,18 +180,16 @@
   <div id="error-overlay" class="fullscreen-overlay hidden">
     <div class="glass-card error-card">
       <div class="error-icon">📷</div>
-      <h2>ไม่พบกล้องหรือไม่ได้รับสิทธิ์</h2>
-      <p id="error-message">
-        โปรดอนุญาตการใช้งานกล้องและเปิดผ่าน HTTPS หรือกดปุ่มด้านล่างเพื่อเล่นบนรูปบอร์ดจริงได้เลย
-      </p>
+      <h2>ไม่สามารถเปิดกล้องได้</h2>
+      <p>กดปุ่มด้านล่างเพื่อแสดง AR บนรูปบอร์ดจริงได้เลย</p>
       <div class="error-actions">
-        <button id="btn-demo-mode" class="btn-primary">🖼️ เปิดโหมดรูปบอร์ดจริง (Interactive)</button>
+        <button id="btn-demo-mode" class="btn-primary">🖼️ แสดงบนรูปบอร์ดจริง</button>
         <button id="btn-retry-ar" class="btn-secondary">ลองเปิดกล้องอีกครั้ง</button>
       </div>
     </div>
   </div>
 
-  <!-- หน้าสแกนเริ่มต้น (Scanning Overlay) -->
+  <!-- หน้าสแกนเริ่มต้น -->
   <div id="scanning-overlay" class="scanning-overlay hidden" aria-hidden="true">
     <div class="scan-frame">
       <span class="corner tl"></span>
@@ -344,351 +201,52 @@
     <div class="scan-instruction">
       <div class="scan-pulse-dot"></div>
       <div>
-        <strong>ส่องกล้องไปที่บอร์ดนิทรรศการ HSE</strong>
-        <span>หรือกดปุ่ม "🖼️ โหมดบอร์ดจำลอง" ด้านบนเพื่อลองเล่นทันที</span>
+        <strong>ส่องกล้องไปที่บอร์ด HSE</strong>
+        <span>หรือกด "🖼️ โหมดบอร์ดจริง" ด้านบนเพื่อดูตัวอย่างทันที</span>
       </div>
     </div>
   </div>
 
-  <!-- แถบ HUD ด้านบน: สถานะ + สลับโหมดกล้อง/บอร์ดจริง + Mission Progress Bar -->
+  <!-- แถบด้านบน: สถานะ + สลับโหมดกล้อง/บอร์ดจริง -->
   <header id="hud-top" class="hud-top">
-    <div class="hud-brand-row">
+    <div class="hud-bar">
       <div class="status-pill" id="tracking-pill">
         <span class="status-dot" id="status-dot"></span>
         <span id="status-text">พร้อมสแกนบอร์ด</span>
       </div>
 
-      <div class="hud-right-actions">
-        <button id="btn-toggle-board-mode" class="mode-toggle-btn" title="สลับระหว่างกล้อง AR กับรูปบอร์ดจริง">
-          🖼️ โหมดบอร์ดจำลอง
-        </button>
-        <button id="btn-open-cert-mini" class="cert-mini-btn hidden" title="ดูเกียรติบัตร HSE Champion">
-          🏆 เกียรติบัตร
-        </button>
-      </div>
-    </div>
-
-    <!-- Mission Progress Bar -->
-    <div class="mission-bar" aria-label="ความคืบหน้าภารกิจ HSE">
-      <div class="mission-header">
-        <span class="mission-title">ภารกิจสำรวจบอร์ด HSE</span>
-        <span class="mission-count" id="mission-count">0/3</span>
-      </div>
-      <div class="mission-track">
-        <div class="mission-fill" id="mission-fill" style="width: 0%"></div>
-      </div>
-      <div class="badge-row">
-        <button class="hse-badge" id="badge-health" data-open="health" title="โซนสุขภาพ (Health)">
-          <span class="badge-letter">H</span>
-          <span class="badge-label">Health</span>
-        </button>
-        <button class="hse-badge" id="badge-safety" data-open="safety" title="โซนความปลอดภัย (Safety)">
-          <span class="badge-letter">S</span>
-          <span class="badge-label">Safety</span>
-        </button>
-        <button class="hse-badge" id="badge-environment" data-open="environment" title="โซนสิ่งแวดล้อม (Environment)">
-          <span class="badge-letter">E</span>
-          <span class="badge-label">Enviro</span>
-        </button>
-        <button class="hse-badge quiz-badge" id="badge-quiz" data-open="quiz" title="เกร็ดความรู้ & Quiz">
-          <span class="badge-letter">?</span>
-          <span class="badge-label">รู้หรือไม่</span>
-        </button>
-      </div>
+      <button id="btn-toggle-board-mode" class="mode-toggle-btn">
+        🖼️ โหมดบอร์ดจริง
+      </button>
     </div>
   </header>
 
-  <!-- แถบควบคุมด้านล่าง -->
+  <!-- แถบด้านล่าง: ปุ่มเปิด/ปิดเสียงเพลงประกอบ -->
   <footer id="hud-bottom" class="hud-bottom">
-    <button id="btn-toggle-sfx" class="dock-btn" aria-pressed="true">
-      <span class="dock-icon" id="sfx-icon">🔊</span>
-      <span class="dock-text" id="sfx-label">เสียง FX: เปิด</span>
-    </button>
-
-    <button id="btn-snapshot" class="shutter-btn" aria-label="ถ่ายภาพหน้าจอ AR">
-      <span class="shutter-inner">
-        <span class="shutter-cam">📸</span>
-      </span>
-      <span class="shutter-caption">ถ่ายภาพ AR</span>
-    </button>
-
-    <button id="btn-voice-narration" class="dock-btn" aria-pressed="false">
-      <span class="dock-icon" id="voice-icon">🎙️</span>
-      <span class="dock-text" id="voice-label">ฟังเสียงพากย์</span>
+    <button id="btn-toggle-music" class="music-btn" aria-pressed="false">
+      <span id="music-icon">🎵</span>
+      <span id="music-label">เปิดเพลงประกอบ</span>
     </button>
   </footer>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
   <!-- =========================================================================
-       3. MODALS / POPUP CARDS สำหรับแต่ละโซน & GAMIFICATION
+       3. POPUP แสดงรายละเอียดหัวข้อ (เปิดเมื่อแตะ 1 ใน 3 หัวข้อ)
        ========================================================================= -->
   <div id="modal-backdrop" class="modal-backdrop hidden"></div>
 
-  <!-- [Modal 1] HEALTH: การ์ดเคล็ดลับสุขภาพดี -->
-  <section id="modal-health" class="ar-modal hidden" role="dialog" aria-labelledby="health-title">
+  <section id="modal-topic" class="ar-modal hidden" role="dialog" aria-labelledby="topic-modal-title">
     <div class="modal-handle"></div>
-    <div class="modal-header theme-health">
+    <div class="modal-header" id="topic-modal-header">
       <div>
-        <span class="modal-tag">HEALTH ZONE • สุขภาพดีเริ่มได้ที่เรา</span>
-        <h3 id="health-title">เคล็ดลับดูแลสุขภาพประจำวัน</h3>
+        <span class="modal-tag" id="topic-modal-tag">HEALTH</span>
+        <h3 id="topic-modal-title">สุขภาพดีเริ่มได้ที่เรา</h3>
       </div>
-      <button class="modal-close" data-close-modal aria-label="ปิดหน้าต่าง">✕</button>
+      <button class="modal-close" id="btn-close-modal" aria-label="ปิดหน้าต่าง">✕</button>
     </div>
-
     <div class="modal-body">
-      <div class="tab-pills" role="tablist">
-        <button class="tab-pill active" data-health-tab="food">🥗 อาหาร</button>
-        <button class="tab-pill" data-health-tab="exercise">🏃 ออกกำลังกาย</button>
-        <button class="tab-pill" data-health-tab="mental">🧘 สุขภาพจิต</button>
-      </div>
-
-      <div id="health-card-content" class="info-card-box"></div>
-
+      <ul class="topic-list" id="topic-modal-list"></ul>
       <div class="modal-footer-actions">
-        <button class="btn-voice-mini" data-speak-zone="health">🎙️ ฟังสรุปเสียงภาษาไทย</button>
-        <button class="btn-primary" data-close-modal>รับทราบภารกิจ H ✓</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- [Modal 2] SAFETY: มินิเช็กลิสต์ PPE Ready Check -->
-  <section id="modal-safety" class="ar-modal hidden" role="dialog" aria-labelledby="safety-title">
-    <div class="modal-handle"></div>
-    <div class="modal-header theme-safety">
-      <div>
-        <span class="modal-tag">SAFETY ZONE • ทำงานปลอดภัย ลดความเสี่ยง</span>
-        <h3 id="safety-title">PPE Ready Check — เช็กก่อนลุยงาน</h3>
-      </div>
-      <button class="modal-close" data-close-modal aria-label="ปิดหน้าต่าง">✕</button>
-    </div>
-
-    <div class="modal-body">
-      <div class="ppe-meter">
-        <div class="ppe-meter-top">
-          <span>ความพร้อมอุปกรณ์ PPE</span>
-          <strong id="ppe-percent">0%</strong>
-        </div>
-        <div class="ppe-meter-track">
-          <div class="ppe-meter-fill" id="ppe-meter-fill" style="width: 0%"></div>
-        </div>
-      </div>
-
-      <div class="ppe-checklist" id="ppe-checklist">
-        <label class="ppe-item">
-          <input type="checkbox" class="ppe-checkbox" value="helmet" />
-          <span class="ppe-emoji">⛑️</span>
-          <span class="ppe-info">
-            <strong>หมวกนิรภัย (Safety Helmet)</strong>
-            <small>ป้องกันอันตรายจากวัตถุตกหล่นและการกระแทกศีรษะ</small>
-          </span>
-          <span class="ppe-check-mark">✓</span>
-        </label>
-
-        <label class="ppe-item">
-          <input type="checkbox" class="ppe-checkbox" value="goggles" />
-          <span class="ppe-emoji">🥽</span>
-          <span class="ppe-info">
-            <strong>แว่นตานิรภัย (Safety Goggles)</strong>
-            <small>ป้องกันฝุ่น ละอองสารเคมี และสะเก็ดไฟเข้าดวงตา</small>
-          </span>
-          <span class="ppe-check-mark">✓</span>
-        </label>
-
-        <label class="ppe-item">
-          <input type="checkbox" class="ppe-checkbox" value="vest" />
-          <span class="ppe-emoji">🦺</span>
-          <span class="ppe-info">
-            <strong>เสื้อสะท้อนแสง (High-Vis Vest)</strong>
-            <small>เพิ่มการมองเห็นชัดเจนในพื้นที่ทำงานและเขตจราจร</small>
-          </span>
-          <span class="ppe-check-mark">✓</span>
-        </label>
-
-        <label class="ppe-item">
-          <input type="checkbox" class="ppe-checkbox" value="gloves" />
-          <span class="ppe-emoji">🧤</span>
-          <span class="ppe-info">
-            <strong>ถุงมือนิรภัย (Safety Gloves)</strong>
-            <small>ป้องกันการบาด ความร้อน และสารเคมีสัมผัสผิวหนัง</small>
-          </span>
-          <span class="ppe-check-mark">✓</span>
-        </label>
-      </div>
-
-      <div id="ppe-ready-banner" class="ppe-ready-banner hidden">
-        🛡️ ยอดเยี่ยม! คุณพร้อมปฏิบัติงานอย่างปลอดภัย 100% (Zero Accident)
-      </div>
-
-      <div class="modal-footer-actions">
-        <button class="btn-voice-mini" data-speak-zone="safety">🎙️ ฟังสรุปเสียงภาษาไทย</button>
-        <button class="btn-primary" data-close-modal>รับทราบภารกิจ S ✓</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- [Modal 3] ENVIRONMENT: คำนวณผลกระทบ & ไอเดียรักษ์โลก -->
-  <section id="modal-environment" class="ar-modal hidden" role="dialog" aria-labelledby="env-title">
-    <div class="modal-handle"></div>
-    <div class="modal-header theme-env">
-      <div>
-        <span class="modal-tag">ENVIRONMENT ZONE • รักษาสิ่งแวดล้อม เพื่อโลกของเรา</span>
-        <h3 id="env-title">คำนวณพลังรักษ์โลกของคุณต่อปี</h3>
-      </div>
-      <button class="modal-close" data-close-modal aria-label="ปิดหน้าต่าง">✕</button>
-    </div>
-
-    <div class="modal-body">
-      <p class="env-subtitle">ลองเลือกพฤติกรรมสีเขียวที่คุณทำได้จริงทุกวัน เพื่อดูผลลัพธ์ตลอด 1 ปี:</p>
-
-      <div class="eco-toggles">
-        <label class="eco-toggle-card">
-          <input type="checkbox" class="eco-habit" data-co2="32" data-water="0" data-kwh="0" checked />
-          <span class="eco-icon">♻️</span>
-          <span class="eco-detail">
-            <strong>ลดขยะ: พกแก้ว/กล่องข้าว &amp; แยกขยะ</strong>
-            <small>ลดขยะพลาสติกใช้ครั้งเดียวได้ ~180 ชิ้น/ปี</small>
-          </span>
-          <span class="eco-switch"></span>
-        </label>
-
-        <label class="eco-toggle-card">
-          <input type="checkbox" class="eco-habit" data-co2="14" data-water="7300" data-kwh="0" />
-          <span class="eco-icon">💧</span>
-          <span class="eco-detail">
-            <strong>ประหยัดน้ำ: ปิดก๊อกสนิท &amp; ใช้น้ำคุ้มค่า</strong>
-            <small>ลดการสูญเสียน้ำเฉลี่ย ~20 ลิตร/วัน</small>
-          </span>
-          <span class="eco-switch"></span>
-        </label>
-
-        <label class="eco-toggle-card">
-          <input type="checkbox" class="eco-habit" data-co2="110" data-water="0" data-kwh="220" />
-          <span class="eco-icon">⚡</span>
-          <span class="eco-detail">
-            <strong>ประหยัดไฟ: ปิดไฟพักเที่ยง &amp; ตั้งแอร์ 25°C</strong>
-            <small>ลดใช้ไฟฟ้าในสำนักงานได้ ~220 หน่วย/ปี</small>
-          </span>
-          <span class="eco-switch"></span>
-        </label>
-      </div>
-
-      <div class="eco-impact-grid">
-        <div class="impact-stat">
-          <span class="impact-val" id="eco-co2">32</span>
-          <span class="impact-unit">kg CO₂ ลดลง/ปี</span>
-        </div>
-        <div class="impact-stat">
-          <span class="impact-val" id="eco-water">0</span>
-          <span class="impact-unit">ลิตร น้ำที่ประหยัด</span>
-        </div>
-        <div class="impact-stat">
-          <span class="impact-val" id="eco-kwh">0</span>
-          <span class="impact-unit">kWh ไฟที่ประหยัด</span>
-        </div>
-      </div>
-
-      <div class="modal-footer-actions">
-        <button class="btn-voice-mini" data-speak-zone="environment">🎙️ ฟังสรุปเสียงภาษาไทย</button>
-        <button class="btn-primary" data-close-modal>รับทราบภารกิจ E ✓</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- [Modal 4] DID YOU KNOW?: เกร็ดความรู้ HSE ครบ 3 หมวด + มินิเกม HSE Quiz Challenge -->
-  <section id="modal-quiz" class="ar-modal hidden" role="dialog" aria-labelledby="quiz-title">
-    <div class="modal-handle"></div>
-    <div class="modal-header theme-quiz">
-      <div>
-        <span class="modal-tag">🌍 DID YOU KNOW? • รู้หรือไม่? เกร็ดความรู้ HSE</span>
-        <h3 id="quiz-title">คลังเกร็ดความรู้ &amp; Quiz ท้าสมอง</h3>
-      </div>
-      <button class="modal-close" data-close-modal aria-label="ปิดหน้าต่าง">✕</button>
-    </div>
-
-    <div class="modal-body">
-      <div class="dyk-mode-tabs">
-        <button class="dyk-mode-btn active" data-dyk-mode="facts">💡 เกร็ดความรู้ HSE</button>
-        <button class="dyk-mode-btn" data-dyk-mode="quiz">🎯 เล่นเกม Quiz (3 ข้อ)</button>
-      </div>
-
-      <!-- ส่วนแสดงเกร็ดความรู้เมื่อคลิกรูปโลก DID YOU KNOW -->
-      <div id="dyk-facts-panel">
-        <div class="dyk-cat-pills">
-          <button class="dyk-cat-pill active" data-dyk-cat="all">ทั้งหมด</button>
-          <button class="dyk-cat-pill" data-dyk-cat="health">❤️ สุขภาพ</button>
-          <button class="dyk-cat-pill" data-dyk-cat="safety">🦺 ความปลอดภัย</button>
-          <button class="dyk-cat-pill" data-dyk-cat="environment">🌿 สิ่งแวดล้อม</button>
-        </div>
-        <div id="dyk-facts-list" class="dyk-facts-list"></div>
-        <div class="modal-footer-actions">
-          <button class="btn-voice-mini" id="btn-speak-dyk">🎙️ ฟังเกร็ดความรู้นี้</button>
-          <button class="btn-primary" id="btn-goto-quiz-tab">ท้าตอบ Quiz ชิงเกียรติบัตร ➜</button>
-        </div>
-      </div>
-
-      <!-- ส่วนมินิเกม Quiz 3 ข้อ -->
-      <div id="quiz-body" class="hidden"></div>
-    </div>
-  </section>
-
-  <!-- [Modal 5] เกียรติบัตรดิจิทัล "HSE Champion" -->
-  <section id="modal-certificate" class="ar-modal modal-cert hidden" role="dialog" aria-labelledby="cert-title">
-    <div class="modal-header theme-cert">
-      <div>
-        <span class="modal-tag">MISSION ACCOMPLISHED! 🏆</span>
-        <h3 id="cert-title">เกียรติบัตรดิจิทัล HSE Champion</h3>
-      </div>
-      <button class="modal-close" data-close-modal aria-label="ปิดหน้าต่าง">✕</button>
-    </div>
-
-    <div class="modal-body">
-      <div class="cert-preview-card" id="cert-preview-card">
-        <div class="cert-ribbon">★ HSE CHAMPION ★</div>
-        <h4>ขอมอบเกียรติบัตรฉบับนี้ให้แก่</h4>
-        <div class="cert-recipient-name" id="cert-name-display">ผู้พิชิตภารกิจ HSE</div>
-        <p class="cert-desc">
-          ผ่านการสำรวจบอร์ดนิทรรศการ <strong>Health • Safety • Environment</strong><br />
-          ด้วยความใส่ใจด้านสุขภาพ ความปลอดภัย และสิ่งแวดล้อมอย่างยั่งยืน
-        </p>
-        <div class="cert-badges-earned" id="cert-badges-earned">
-          <span>❤️ Health</span>
-          <span>🦺 Safety</span>
-          <span>🌿 Environment</span>
-        </div>
-        <div class="cert-date" id="cert-date-display"></div>
-      </div>
-
-      <div class="cert-name-input-wrap">
-        <label for="cert-name-input">ใส่ชื่อของคุณเพื่อแสดงบนเกียรติบัตร:</label>
-        <input type="text" id="cert-name-input" maxlength="32" placeholder="เช่น คุณสมชาย ใจดี" />
-      </div>
-
-      <div class="modal-footer-actions">
-        <button id="btn-download-cert" class="btn-primary">⬇️ บันทึกเกียรติบัตร (PNG)</button>
-        <button id="btn-replay-confetti" class="btn-secondary">🎉 ฉลองอีกครั้ง</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- [Modal 6] พรีวิวภาพถ่ายหน้าจอ AR (Capture Snapshot) -->
-  <section id="modal-snapshot" class="ar-modal hidden" role="dialog" aria-labelledby="snapshot-title">
-    <div class="modal-handle"></div>
-    <div class="modal-header theme-snapshot">
-      <div>
-        <span class="modal-tag">AR MEMORY SNAPSHOT</span>
-        <h3 id="snapshot-title">บันทึกภาพความประทับใจ</h3>
-      </div>
-      <button class="modal-close" data-close-modal aria-label="ปิดหน้าต่าง">✕</button>
-    </div>
-
-    <div class="modal-body">
-      <div class="snapshot-frame">
-        <img id="snapshot-preview-img" alt="ภาพถ่ายหน้าจอ AR บอร์ด HSE" />
-      </div>
-      <div class="modal-footer-actions">
-        <a id="btn-download-snapshot" class="btn-primary" download="HSE-SmartBoard-AR.png">⬇️ บันทึกรูปภาพ</a>
-        <button id="btn-share-snapshot" class="btn-secondary">📤 แชร์ภาพนี้</button>
+        <button class="btn-primary" id="btn-ok-modal">ปิดหน้าต่าง</button>
       </div>
     </div>
   </section>
